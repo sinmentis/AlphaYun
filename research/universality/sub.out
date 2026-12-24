@@ -1,0 +1,48 @@
+   s in [1e+04,1e+05] 52158 min slack*s 0.0622 violations 0
+   s in [1e+05,1e+07] 55761 min slack*s 0.0622 violations 0
+   s in [1e+07,1e+09] 55793 min slack*s 0.0622 violations 0
+(3, 1, 3, 1) positive states tested, min slack*s: (163712, 0.06224875326039614)
+   s in [1e+04,1e+05] 64928 min slack*s 0.1712 violations 0
+   s in [1e+05,1e+07] 68372 min slack*s 0.1719 violations 0
+   s in [1e+07,1e+09] 68765 min slack*s 0.1719 violations 0
+(3, 0, 3, 0) positive states tested, min slack*s: (202065, 0.17119416761403367)
+   s in [1e+04,1e+05] 52153 min slack*s 0.0507 violations 0
+   s in [1e+05,1e+07] 55885 min slack*s 0.0507 violations 0
+   s in [1e+07,1e+09] 55842 min slack*s 0.0507 violations 0
+(3, 1, 3, 2) positive states tested, min slack*s: (163880, 0.050693713444852295)
+   s in [1e+04,1e+05] 55596 min slack*s 0.0539 violations 0
+   s in [1e+05,1e+07] 59310 min slack*s 0.0539 violations 0
+   s in [1e+07,1e+09] 59235 min slack*s 0.0539 violations 0
+(2, 1, 4, 1) positive states tested, min slack*s: (174141, 0.0539113376196485)
+   s in [1e+04,1e+05] 43569 min slack*s 0.0808 violations 0
+   s in [1e+05,1e+07] 47090 min slack*s 0.0808 violations 0
+   s in [1e+07,1e+09] 47192 min slack*s 0.0808 violations 0
+(5, 2, 3, 1) positive states tested, min slack*s: (137851, 0.08081910057519459)
+   s in [1e+04,1e+05] 48219 min slack*s 0.0467 violations 0
+   s in [1e+05,1e+07] 51844 min slack*s 0.0467 violations 0
+   s in [1e+07,1e+09] 51640 min slack*s 0.0467 violations 0
+(2, 3, 4, 1) positive states tested, min slack*s: (151703, 0.046700929893667364)
+   s in [1e+04,1e+05] 46797 min slack*s 0.0321 violations 0
+   s in [1e+05,1e+07] 50553 min slack*s 0.0321 violations 0
+   s in [1e+07,1e+09] 50712 min slack*s 0.0321 violations 0
+(4, 1, 2, 5) positive states tested, min slack*s: (148062, 0.03210216313808445)
+   s in [1e+04,1e+05] 63792 min slack*s 0.0641 violations 0
+   s in [1e+05,1e+07] 67214 min slack*s 0.0641 violations 0
+   s in [1e+07,1e+09] 67032 min slack*s 0.0641 violations 0
+(3, 0, 2, 1) positive states tested, min slack*s: (198038, 0.0641465371071801)
+   s in [1e+04,1e+05] 44134 min slack*s 0.0830 violations 0
+   s in [1e+05,1e+07] 47782 min slack*s 0.0830 violations 0
+   s in [1e+07,1e+09] 47744 min slack*s 0.0830 violations 0
+(5, 4, 6, 3) positive states tested, min slack*s: (139660, 0.08295087656427902)
+   s in [1e+04,1e+05] 41270 min slack*s 0.0523 violations 0
+   s in [1e+05,1e+07] 44526 min slack*s 0.0523 violations 0
+   s in [1e+07,1e+09] 44548 min slack*s 0.0523 violations 0
+(6, 5, 6, 5) positive states tested, min slack*s: (130344, 0.052263221978737784)
+   s in [1e+04,1e+05] 67895 min slack*s 0.0332 violations 0
+   s in [1e+05,1e+07] 71550 min slack*s 0.0332 violations 0
+   s in [1e+07,1e+09] 71457 min slack*s 0.0332 violations 0
+(1, 0, 6, 5) positive states tested, min slack*s: (210902, 0.03318083689453699)
+   s in [1e+04,1e+05] 51164 min slack*s 0.0326 violations 0
+   s in [1e+05,1e+07] 54713 min slack*s 0.0326 violations 0
+   s in [1e+07,1e+09] 55009 min slack*s 0.0326 violations 0
+(2, 6, 5, 4) positive states tested, min slack*s: (160886, 0.032574180959897836)

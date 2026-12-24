@@ -1,0 +1,32 @@
+
+costs [1, 2] d 0 K 1 s 120 proved-lost states 2380 max upper bound on P there 0.0e+00 | solved-lost states 2440 not covered by the proposition 60
+  share 0.4 P(0,0)=0.2093 law 0.2000 top attack of P1 by own counter i (min..max over opponent counter): 0:0.206..0.213 1:0.984..1.000 max charge 0.0000 spread of P over counters 0.0164
+  share 0.5 P(0,0)=0.5000 law 0.5000 top attack of P1 by own counter i (min..max over opponent counter): 0:0.492..0.508 1:0.984..1.000 max charge 0.0000 spread of P over counters 0.0164
+
+costs [1, 2] d 0 K 2 s 120 proved-lost states 1755 max upper bound on P there 0.0e+00 | solved-lost states 1815 not covered by the proposition 60
+  share 0.4 P(0,0)=0.3255 law 0.3218 top attack of P1 by own counter i (min..max over opponent counter): 0:0.322..0.329 1:0.318..0.325 2:0.989..1.000 max charge 0.0000 spread of P over counters 0.0134
+  share 0.5 P(0,0)=0.5000 law 0.5000 top attack of P1 by own counter i (min..max over opponent counter): 0:0.494..0.506 1:0.492..0.504 2:0.988..1.000 max charge 0.0000 spread of P over counters 0.0124
+
+costs [1, 2, 3] d 0 K 2 s 90 proved-lost states 945 max upper bound on P there 0.0e+00 | solved-lost states 1034 not covered by the proposition 89
+  share 0.4 P(0,0)=0.3275 law 0.3218 top attack of P1 by own counter i (min..max over opponent counter): 0:0.320..0.335 1:0.313..0.327 2:0.977..1.000 max charge 0.0000 spread of P over counters 0.0269
+  share 0.5 P(0,0)=0.5000 law 0.5000 top attack of P1 by own counter i (min..max over opponent counter): 0:0.488..0.512 1:0.483..0.509 2:0.975..1.000 max charge 0.0000 spread of P over counters 0.0249
+
+costs [1, 2, 3] d 0 K 4 s 90 proved-lost states 585 max upper bound on P there 0.0e+00 | solved-lost states 685 not covered by the proposition 100
+  share 0.4 P(0,0)=0.3791 law 0.3788 top attack of P1 by own counter i (min..max over opponent counter): 0:0.373..0.385 1:0.371..0.384 2:0.369..0.382 3:0.365..0.377 4:0.983..1.000 max charge 0.0000 spread of P over counters 0.0213
+  share 0.5 P(0,0)=0.5000 law 0.5000 top attack of P1 by own counter i (min..max over opponent counter): 0:0.490..0.510 1:0.490..0.509 2:0.488..0.508 3:0.486..0.505 4:0.980..1.000 max charge 0.0000 spread of P over counters 0.0197
+
+costs [1, 2] d 0 K 4 s 120 proved-lost states 1130 max upper bound on P there 0.0e+00 | solved-lost states 1200 not covered by the proposition 70
+  share 0.4 P(0,0)=0.3791 law 0.3788 top attack of P1 by own counter i (min..max over opponent counter): 0:0.376..0.382 1:0.375..0.382 2:0.374..0.380 3:0.372..0.378 4:0.992..1.000 max charge 0.0000 spread of P over counters 0.0105
+  share 0.5 P(0,0)=0.5000 law 0.5000 top attack of P1 by own counter i (min..max over opponent counter): 0:0.495..0.505 1:0.495..0.505 2:0.494..0.504 3:0.493..0.503 4:0.990..1.000 max charge 0.0000 spread of P over counters 0.0097
+
+costs [2, 3] d 1 K 2 s 90 proved-lost states 1408 max upper bound on P there 0.0e+00 | solved-lost states 1459 not covered by the proposition 51
+  share 0.4 P(0,0)=0.1812 law 0.1627 top attack of P1 by own counter i (min..max over opponent counter): 0:0.176..0.187 1:0.164..0.174 2:0.970..1.000 max charge 0.0000 spread of P over counters 0.0331
+  share 0.5 P(0,0)=0.5000 law 0.5000 top attack of P1 by own counter i (min..max over opponent counter): 0:0.485..0.515 1:0.480..0.510 2:0.969..1.000 max charge 0.0000 spread of P over counters 0.0307
+
+playable limit K=4, L=3, cap 60: P(0 energy vs m) m=1..8 [0.1792 0.0685 0.0241 0.0098 0.     0.     0.     0.    ] P(2,1)=0.7543 P(5,3)=0.6409 {'sweeps': 30, 'gap': 4.7406523151494184e-14, 'width': 5.312058062947685e-11, 'res': 7.096116827932512e-11}
+
+playable limit K=4, L=3, cap 8: P(0 energy vs m) m=1..8 [0.1792 0.0685 0.0241 0.0098 0.     0.     0.     0.    ] P(2,1)=0.7543 P(5,3)=0.6409 P bracket width 5e-11
+one level, cost 1 K 1 (s, P at share .4, P width) [(60, 0.0398, 6e-05), (120, 0.0078, 0.0002), (240, 0.0003, 1e-05)]
+one level, cost 1 K 4 (s, P at share .4, P width) [(60, 0.2104, 5e-05), (120, 0.1309, 0.0003)]
+one level, cost 2 K 3 (s, P at share .4, P width) [(60, 0.2037, 4e-05), (120, 0.1271, 0.0001)]
+one level, cost 2 K 1 (s, P at share .4, P width) [(60, 0.0632, 0.0004), (120, 0.0185, 1e-05), (240, 0.0019, 3e-05)]

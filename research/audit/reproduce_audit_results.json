@@ -1,0 +1,681 @@
+{
+ "about": "Audit of commit fd1bb5e; cap 5, 3 levels; seed 20261224. See the script's docstring.",
+ "checks": {
+  "versions": "numpy 1.26.4, scipy 1.12.0",
+  "my_rules_vs_committed_Rule_step": "0 mismatches in 996 legal joint actions",
+  "best_responses_certified": 2056,
+  "worst_certificate_residual": 1.67e-13
+ },
+ "1_exact_value_table": {
+  "g=1": {
+   "V[own][opponent]": [
+    [0.0, -0.623728, -0.847893, -0.933223, -0.967919, -0.981032],
+    [0.623728, 0.0, -0.488497, -0.740886, -0.85838, -0.922333],
+    [0.847893, 0.488497, 0.0, -0.418862, -0.548002, -0.691599],
+    [0.933223, 0.740886, 0.418862, 0.0, -0.166604, -0.275142],
+    [0.967919, 0.85838, 0.548002, 0.166604, 0.0, -0.166836],
+    [0.981032, 0.922333, 0.691599, 0.275142, 0.166836, 0.0]
+   ],
+   "bracket_width_worst_state": 4.86e-13,
+   "shapley_iterations": 51,
+   "policy_at_1_1_C_A1_D1": [0.295294, 0.231271, 0.473434],
+   "states_where_stage_optimal_play_is_not_unique": {
+    "(5,0)": 0.244222,
+    "(5,1)": 0.251838
+   }
+  },
+  "g=0.9": {
+   "V[own][opponent]": [
+    [0.0, -0.517218, -0.720672, -0.825074, -0.883737, -0.913919],
+    [0.517218, 0.0, -0.438422, -0.702258, -0.813759, -0.876635],
+    [0.720672, 0.438422, 0.0, -0.410438, -0.517921, -0.652978],
+    [0.825074, 0.702258, 0.410438, 0.0, -0.127068, -0.223087],
+    [0.883737, 0.813759, 0.517921, 0.127068, 0.0, -0.14289],
+    [0.913919, 0.876635, 0.652978, 0.223087, 0.14289, 0.0]
+   ],
+   "bracket_width_worst_state": 1.07e-13,
+   "shapley_iterations": 35,
+   "policy_at_1_1_C_A1_D1": [0.250257, 0.212131, 0.537612],
+   "states_where_stage_optimal_play_is_not_unique": {}
+  }
+ },
+ "2_shipped_bot_regret": {
+  "policy_file_from": "working tree",
+  "g=1": {
+   "from_1_1": 0.482791,
+   "mean_36_states": 0.265007,
+   "worst": 0.521999,
+   "worst_state_responder_view": "(5,5)",
+   "best_response_move_at_1_1": "C",
+   "playout_from_1_1": {
+    "games": 400000,
+    "mean": 0.484265,
+    "se": 0.001383,
+    "z": 1.065229
+   },
+   "playout_mean_regret_36_starts": 0.264186,
+   "playout_mean_regret_se": 0.00061,
+   "playout_worst_state_regret": 0.51575,
+   "playout_worst_state_se": 0.004284,
+   "largest_abs_z_36_starts": 2.88359,
+   "unfinished_games": 0,
+   "for_scale_uniform_random_play": {
+    "from_1_1": 0.559229,
+    "mean_36_states": 0.470471,
+    "worst": 0.832797,
+    "worst_state_responder_view": "(3,5)"
+   }
+  },
+  "g=0.9": {
+   "from_1_1": 0.149841,
+   "mean_36_states": 0.141246,
+   "worst": 0.347277,
+   "worst_state_responder_view": "(5,4)",
+   "best_response_move_at_1_1": "C",
+   "playout_from_1_1": {
+    "games": 400000,
+    "mean": 0.150888,
+    "se": 0.001216,
+    "z": 0.860936
+   },
+   "playout_mean_regret_36_starts": 0.141338,
+   "playout_mean_regret_se": 0.000524,
+   "playout_worst_state_regret": 0.346433,
+   "playout_worst_state_se": 0.003194,
+   "largest_abs_z_36_starts": 2.3167,
+   "unfinished_games": 0,
+   "for_scale_uniform_random_play": {
+    "from_1_1": 0.464702,
+    "mean_36_states": 0.434166,
+    "worst": 0.810043,
+    "worst_state_responder_view": "(5,5)"
+   }
+  },
+  "negative_control_wrong_rule_in_table": {
+   "claimed_from_1_1": 1.0,
+   "playout": 0.1506,
+   "se": 0.003126,
+   "abs_z": 271.702693
+  },
+  "in_the_projects_truncating_environment": {
+   "what": "Score of memoryless responders to the bot in the project's stopping rule, undiscounted. The game is fair from these starts, so a score is a LOWER bound on the bot's regret there. 'chosen' is the best of the exact best responses for several discounts, picked on one sample and scored on a fresh one.",
+   "random_starts": {
+    "chosen_discount": 0.8,
+    "score": 0.119175,
+    "se": 0.001449,
+    "share_truncated": 0.145505,
+    "responder_for_g=1": {
+     "score": 0.090487,
+     "se": 0.001379,
+     "share_truncated": 0.231022
+    },
+    "responder_for_g=0.9": {
+     "score": 0.11169,
+     "se": 0.001416,
+     "share_truncated": 0.185485
+    },
+    "same_policy_in_committed_YunEnv": {
+     "games": 20000,
+     "score": 0.12035,
+     "se": 0.006478,
+     "share_truncated": 0.14625,
+     "z": 0.177009
+    }
+   },
+   "from_1_1": {
+    "chosen_discount": 0.8,
+    "score": 0.130895,
+    "se": 0.001432,
+    "share_truncated": 0.16291,
+    "responder_for_g=1": {
+     "score": -0.069398,
+     "se": 0.000944,
+     "share_truncated": 0.638822
+    },
+    "responder_for_g=0.9": {
+     "score": 0.066168,
+     "se": 0.001235,
+     "share_truncated": 0.385188
+    },
+    "same_policy_in_committed_YunEnv": {
+     "games": 20000,
+     "score": 0.1208,
+     "se": 0.00641,
+     "share_truncated": 0.1636,
+     "z": -1.536968
+    }
+   }
+  },
+  "projects_published_number": {
+   "value": "0.037 +- 0.038",
+   "not_the_same_quantity": "Mean of max(payoff, 0) over the project's own population, undiscounted, from uniformly random starts, in an environment that stops on a repeated state or after 20 rounds, reported over 3 runs. It is not a best-response gap, and it was probably not measured on this policy file.",
+   "closest_numbers_here": "mean_36_states (same start distribution) and in_the_projects_truncating_environment; not from_1_1."
+  }
+ },
+ "3_discounted_optimum_judged_undiscounted": [
+  {
+   "trained_at": 0.5,
+   "from_1_1": 0.623024,
+   "mean_36_states": 0.378284,
+   "worst": 0.7085,
+   "worst_state_responder_view": "(3,5)",
+   "from_1_1_over_1_minus_g": 1.246049,
+   "largest_spread_of_stage_optimal_probabilities": 3.61e-09
+  },
+  {
+   "trained_at": 0.8,
+   "from_1_1": 0.44956,
+   "mean_36_states": 0.258562,
+   "worst": 0.538969,
+   "worst_state_responder_view": "(3,2)",
+   "from_1_1_over_1_minus_g": 2.247802,
+   "largest_spread_of_stage_optimal_probabilities": 7.95e-10
+  },
+  {
+   "trained_at": 0.9,
+   "from_1_1": 0.378823,
+   "mean_36_states": 0.202853,
+   "worst": 0.511503,
+   "worst_state_responder_view": "(2,1)",
+   "from_1_1_over_1_minus_g": 3.788227,
+   "largest_spread_of_stage_optimal_probabilities": 7.29e-10
+  },
+  {
+   "trained_at": 0.95,
+   "from_1_1": 0.232099,
+   "mean_36_states": 0.133846,
+   "worst": 0.322595,
+   "worst_state_responder_view": "(2,1)",
+   "from_1_1_over_1_minus_g": 4.641985,
+   "largest_spread_of_stage_optimal_probabilities": 9.77e-10
+  },
+  {
+   "trained_at": 0.98,
+   "from_1_1": 0.153346,
+   "mean_36_states": 0.091899,
+   "worst": 0.259114,
+   "worst_state_responder_view": "(3,1)",
+   "from_1_1_over_1_minus_g": 7.66729,
+   "largest_spread_of_stage_optimal_probabilities": 2.23e-09
+  },
+  {
+   "trained_at": 0.99,
+   "from_1_1": 0.101552,
+   "mean_36_states": 0.065384,
+   "worst": 0.176547,
+   "worst_state_responder_view": "(3,1)",
+   "from_1_1_over_1_minus_g": 10.155229,
+   "largest_spread_of_stage_optimal_probabilities": 1.85e-09
+  },
+  {
+   "trained_at": 0.999,
+   "from_1_1": 0.015807,
+   "mean_36_states": 0.011172,
+   "worst": 0.029823,
+   "worst_state_responder_view": "(4,1)",
+   "from_1_1_over_1_minus_g": 15.80658,
+   "largest_spread_of_stage_optimal_probabilities": 1.09e-08
+  },
+  {
+   "trained_at": 0.9999,
+   "from_1_1": 0.00153,
+   "mean_36_states": 0.001087,
+   "worst": 0.00287,
+   "worst_state_responder_view": "(4,1)",
+   "from_1_1_over_1_minus_g": 15.29654,
+   "largest_spread_of_stage_optimal_probabilities": 1.09e-07
+  },
+  {
+   "trained_at": 1.0,
+   "from_1_1": 0.0,
+   "mean_36_states": 0.0,
+   "worst": 0.0,
+   "worst_state_responder_view": null,
+   "from_1_1_over_1_minus_g": null,
+   "largest_spread_of_stage_optimal_probabilities": 0.251838
+  }
+ ],
+ "4_psro_vs_double_oracle": {
+  "g=0.9": [
+   {
+    "seed": 0,
+    "psro_stalls_at_iteration": 43,
+    "psro_escapes_by_retry": 0,
+    "at_stall_meta_nash_spread": 9.06e-09,
+    "at_stall_tied_best_responses": 0,
+    "psro_final_regret_1_1": 0.14471,
+    "psro_final_regret_mean": 0.104938,
+    "psro_final_regret_worst": 0.195742,
+    "psro_final_project_metric_noise_free": 0.026131,
+    "iterations_where_meta_nash_weights_were_seen_not_unique": 0,
+    "iterations_with_tied_best_responses": 6,
+    "random_tie_breaking_same_first_policy": [
+     {
+      "stalls_at": 39,
+      "regret_1_1": 0.166727,
+      "regret_mean": 0.095756
+     },
+     {
+      "stalls_at": 33,
+      "regret_1_1": 0.167124,
+      "regret_mean": 0.10724
+     },
+     {
+      "stalls_at": 40,
+      "regret_1_1": 0.069512,
+      "regret_mean": 0.088953
+     }
+    ],
+    "double_oracle_iterations": 9,
+    "double_oracle_final_regret_worst": 3.14e-14,
+    "double_oracle_regret_1_1_by_iteration": [1.0, 0.9, 0.9, 0.694468, 0.633545, 0.549749, 0.0226, 0.3275, -5.34e-14],
+    "double_oracle_state_actions_used": "130 of 180"
+   },
+   {
+    "seed": 1,
+    "psro_stalls_at_iteration": 29,
+    "psro_escapes_by_retry": 0,
+    "at_stall_meta_nash_spread": 8.42e-10,
+    "at_stall_tied_best_responses": 0,
+    "psro_final_regret_1_1": 0.115771,
+    "psro_final_regret_mean": 0.1221,
+    "psro_final_regret_worst": 0.479044,
+    "psro_final_project_metric_noise_free": 0.040077,
+    "iterations_where_meta_nash_weights_were_seen_not_unique": 0,
+    "iterations_with_tied_best_responses": 5,
+    "random_tie_breaking_same_first_policy": [
+     {
+      "stalls_at": 37,
+      "regret_1_1": 0.124772,
+      "regret_mean": 0.120972
+     },
+     {
+      "stalls_at": 32,
+      "regret_1_1": 0.147872,
+      "regret_mean": 0.102429
+     },
+     {
+      "stalls_at": 21,
+      "regret_1_1": 0.149517,
+      "regret_mean": 0.126969
+     }
+    ],
+    "double_oracle_iterations": 8,
+    "double_oracle_final_regret_worst": 2.95e-14,
+    "double_oracle_regret_1_1_by_iteration": [1.0, 0.81, 0.287351, 0.806518, 0.028119, 2.6e-16, -5.58e-14, -5.58e-14],
+    "double_oracle_state_actions_used": "129 of 180"
+   },
+   {
+    "seed": 2,
+    "psro_stalls_at_iteration": 39,
+    "psro_escapes_by_retry": 0,
+    "at_stall_meta_nash_spread": 1.77e-09,
+    "at_stall_tied_best_responses": 0,
+    "psro_final_regret_1_1": 0.154382,
+    "psro_final_regret_mean": 0.086243,
+    "psro_final_regret_worst": 0.223232,
+    "psro_final_project_metric_noise_free": 0.030777,
+    "iterations_where_meta_nash_weights_were_seen_not_unique": 0,
+    "iterations_with_tied_best_responses": 8,
+    "random_tie_breaking_same_first_policy": [
+     {
+      "stalls_at": 43,
+      "regret_1_1": 0.153122,
+      "regret_mean": 0.092659
+     },
+     {
+      "stalls_at": 47,
+      "regret_1_1": 0.142634,
+      "regret_mean": 0.101021
+     },
+     {
+      "stalls_at": 66,
+      "regret_1_1": 0.166307,
+      "regret_mean": 0.100911
+     }
+    ],
+    "double_oracle_iterations": 8,
+    "double_oracle_final_regret_worst": 3.14e-14,
+    "double_oracle_regret_1_1_by_iteration": [0.9, 1.0, 0.31557, 0.345425, 0.647, 0.0226, 1.8e-16, -5.34e-14],
+    "double_oracle_state_actions_used": "134 of 180"
+   },
+   {
+    "seed": 3,
+    "psro_stalls_at_iteration": 51,
+    "psro_escapes_by_retry": 0,
+    "at_stall_meta_nash_spread": 2.85e-09,
+    "at_stall_tied_best_responses": 0,
+    "psro_final_regret_1_1": 0.096543,
+    "psro_final_regret_mean": 0.090245,
+    "psro_final_regret_worst": 0.255844,
+    "psro_final_project_metric_noise_free": 0.036962,
+    "iterations_where_meta_nash_weights_were_seen_not_unique": 0,
+    "iterations_with_tied_best_responses": 4,
+    "random_tie_breaking_same_first_policy": [
+     {
+      "stalls_at": 64,
+      "regret_1_1": 0.129195,
+      "regret_mean": 0.079046
+     },
+     {
+      "stalls_at": 32,
+      "regret_1_1": 0.127378,
+      "regret_mean": 0.104236
+     },
+     {
+      "stalls_at": 42,
+      "regret_1_1": 0.077162,
+      "regret_mean": 0.07846
+     }
+    ],
+    "double_oracle_iterations": 7,
+    "double_oracle_final_regret_worst": 2.95e-14,
+    "double_oracle_regret_1_1_by_iteration": [1.0, 0.9, 0.458342, 0.778125, 0.0226, 0.591702, -5.59e-14],
+    "double_oracle_state_actions_used": "127 of 180"
+   },
+   {
+    "seed": 4,
+    "psro_stalls_at_iteration": 24,
+    "psro_escapes_by_retry": 0,
+    "at_stall_meta_nash_spread": 1.4e-10,
+    "at_stall_tied_best_responses": 0,
+    "psro_final_regret_1_1": 0.268147,
+    "psro_final_regret_mean": 0.175504,
+    "psro_final_regret_worst": 0.333861,
+    "psro_final_project_metric_noise_free": 0.031601,
+    "iterations_where_meta_nash_weights_were_seen_not_unique": 0,
+    "iterations_with_tied_best_responses": 4,
+    "random_tie_breaking_same_first_policy": [
+     {
+      "stalls_at": 34,
+      "regret_1_1": 0.100611,
+      "regret_mean": 0.096055
+     },
+     {
+      "stalls_at": 35,
+      "regret_1_1": 0.215052,
+      "regret_mean": 0.118338
+     },
+     {
+      "stalls_at": 60,
+      "regret_1_1": 0.068063,
+      "regret_mean": 0.073103
+     }
+    ],
+    "double_oracle_iterations": 8,
+    "double_oracle_final_regret_worst": 3.14e-14,
+    "double_oracle_regret_1_1_by_iteration": [1.0, 0.9, 0.9, 0.694468, 0.203768, 0.645776, 0.0226, -5.34e-14],
+    "double_oracle_state_actions_used": "127 of 180"
+   }
+  ],
+  "g=0.99": [
+   {
+    "seed": 0,
+    "psro_stalls_at_iteration": 22,
+    "psro_escapes_by_retry": 0,
+    "at_stall_meta_nash_spread": 2.23e-10,
+    "at_stall_tied_best_responses": 0,
+    "psro_final_regret_1_1": 0.243861,
+    "psro_final_regret_mean": 0.240211,
+    "psro_final_regret_worst": 0.817822,
+    "psro_final_project_metric_noise_free": 0.102084,
+    "iterations_where_meta_nash_weights_were_seen_not_unique": 0,
+    "iterations_with_tied_best_responses": 6,
+    "random_tie_breaking_same_first_policy": [
+     {
+      "stalls_at": 28,
+      "regret_1_1": 0.416461,
+      "regret_mean": 0.201942
+     },
+     {
+      "stalls_at": 25,
+      "regret_1_1": 0.463927,
+      "regret_mean": 0.227736
+     },
+     {
+      "stalls_at": 31,
+      "regret_1_1": 0.202343,
+      "regret_mean": 0.175768
+     }
+    ],
+    "double_oracle_iterations": 10,
+    "double_oracle_final_regret_worst": 6.58e-14,
+    "double_oracle_regret_1_1_by_iteration": [1.0, 0.99, 0.99, 0.965472, 0.956506, 0.715146, 0.364835, 0.090685, 0.019047, -1.65e-13],
+    "double_oracle_state_actions_used": "136 of 180"
+   },
+   {
+    "seed": 1,
+    "psro_stalls_at_iteration": 29,
+    "psro_escapes_by_retry": 0,
+    "at_stall_meta_nash_spread": 2.57e-10,
+    "at_stall_tied_best_responses": 0,
+    "psro_final_regret_1_1": 0.477349,
+    "psro_final_regret_mean": 0.229289,
+    "psro_final_regret_worst": 0.477349,
+    "psro_final_project_metric_noise_free": 0.073625,
+    "iterations_where_meta_nash_weights_were_seen_not_unique": 0,
+    "iterations_with_tied_best_responses": 5,
+    "random_tie_breaking_same_first_policy": [
+     {
+      "stalls_at": 42,
+      "regret_1_1": 0.296517,
+      "regret_mean": 0.192418
+     },
+     {
+      "stalls_at": 29,
+      "regret_1_1": 0.268225,
+      "regret_mean": 0.188712
+     },
+     {
+      "stalls_at": 29,
+      "regret_1_1": 0.163651,
+      "regret_mean": 0.147299
+     }
+    ],
+    "double_oracle_iterations": 8,
+    "double_oracle_final_regret_worst": 6.58e-14,
+    "double_oracle_regret_1_1_by_iteration": [1.0, 0.9801, 0.407445, 0.979975, 0.261328, 0.68872, 0.003353, -1.65e-13],
+    "double_oracle_state_actions_used": "134 of 180"
+   },
+   {
+    "seed": 2,
+    "psro_stalls_at_iteration": 23,
+    "psro_escapes_by_retry": 0,
+    "at_stall_meta_nash_spread": 2.84e-10,
+    "at_stall_tied_best_responses": 0,
+    "psro_final_regret_1_1": 0.393989,
+    "psro_final_regret_mean": 0.255859,
+    "psro_final_regret_worst": 0.710643,
+    "psro_final_project_metric_noise_free": 0.077824,
+    "iterations_where_meta_nash_weights_were_seen_not_unique": 0,
+    "iterations_with_tied_best_responses": 5,
+    "random_tie_breaking_same_first_policy": [
+     {
+      "stalls_at": 21,
+      "regret_1_1": 0.457323,
+      "regret_mean": 0.278783
+     },
+     {
+      "stalls_at": 19,
+      "regret_1_1": 0.288866,
+      "regret_mean": 0.195861
+     },
+     {
+      "stalls_at": 26,
+      "regret_1_1": 0.413118,
+      "regret_mean": 0.212165
+     }
+    ],
+    "double_oracle_iterations": 9,
+    "double_oracle_final_regret_worst": 6.58e-14,
+    "double_oracle_regret_1_1_by_iteration": [0.99, 1.0, 0.786161, 0.534024, 0.956083, 0.273731, 0.038989, 0.019047, -1.65e-13],
+    "double_oracle_state_actions_used": "140 of 180"
+   }
+  ],
+  "all_runs": {
+   "note": "The stall is the robust finding. Where it happens and the regret there depend on how ties are broken along the way; the ranges below are over the runs made here, not bounds.",
+   "g=0.9": {
+    "runs": 20,
+    "stalled": 20,
+    "stall_iteration_range": [21, 66],
+    "final_regret_1_1_range": [0.068063, 0.268147],
+    "final_regret_mean_range": [0.073103, 0.175504]
+   },
+   "g=0.99": {
+    "runs": 12,
+    "stalled": 12,
+    "stall_iteration_range": [19, 42],
+    "final_regret_1_1_range": [0.163651, 0.477349],
+    "final_regret_mean_range": [0.147299, 0.278783]
+   }
+  }
+ },
+ "5_population_metric_of_the_true_meta_nash_mixture": {
+  "scope": "The zero is a statement about the true mixture (one member drawn per game) scored with the same payoff matrix. train.py does not log this. It scores the state-by-state averaged policy with sampled games, and that metric is not zero by construction; see averaged_policy_metric_noise_free.",
+  "proof": "Meta-Nash weights p satisfy (R p)_i <= 0 for every member i, because R is antisymmetric and the meta-game has value 0. So mean_i max((R p)_i, 0) = 0 whatever the members are.",
+  "largest_value_over_every_iteration_of_every_run": 5.77e-14,
+  "runs_covered": 32,
+  "iterations_covered": 1135,
+  "averaged_policy_metric_noise_free": {
+   "at_the_stall_range": [0.017436, 0.105836],
+   "largest_at_any_iteration": 0.105836
+  },
+  "true_exploitability_of_the_mixture_at_the_stall_of_each_first_path_run": [
+   {
+    "g": 0.9,
+    "seed": 0,
+    "iteration": 43,
+    "members_in_mixture": 21,
+    "population_metric_of_mixture": 1.39e-17,
+    "true_exploitability_of_mixture_1_1": 0.730478
+   },
+   {
+    "g": 0.9,
+    "seed": 1,
+    "iteration": 29,
+    "members_in_mixture": 13,
+    "population_metric_of_mixture": 1.59e-16,
+    "true_exploitability_of_mixture_1_1": 0.760002
+   },
+   {
+    "g": 0.9,
+    "seed": 2,
+    "iteration": 39,
+    "members_in_mixture": 25,
+    "population_metric_of_mixture": 1.13e-17,
+    "true_exploitability_of_mixture_1_1": 0.725481
+   },
+   {
+    "g": 0.9,
+    "seed": 3,
+    "iteration": 51,
+    "members_in_mixture": 27,
+    "population_metric_of_mixture": 5.83e-17,
+    "true_exploitability_of_mixture_1_1": 0.599484
+   },
+   {
+    "g": 0.9,
+    "seed": 4,
+    "iteration": 24,
+    "members_in_mixture": 15,
+    "population_metric_of_mixture": 2.03e-17,
+    "true_exploitability_of_mixture_1_1": 0.650984
+   },
+   {
+    "g": 0.99,
+    "seed": 0,
+    "iteration": 22,
+    "members_in_mixture": 13,
+    "population_metric_of_mixture": 3.62e-16,
+    "true_exploitability_of_mixture_1_1": 0.775827
+   },
+   {
+    "g": 0.99,
+    "seed": 1,
+    "iteration": 29,
+    "members_in_mixture": 17,
+    "population_metric_of_mixture": 1.24e-16,
+    "true_exploitability_of_mixture_1_1": 0.974443
+   },
+   {
+    "g": 0.99,
+    "seed": 2,
+    "iteration": 23,
+    "members_in_mixture": 15,
+    "population_metric_of_mixture": 1.82e-17,
+    "true_exploitability_of_mixture_1_1": 0.968751
+   }
+  ],
+  "g=0.9_seed_0": [
+   {
+    "iteration": 1,
+    "population_metric_of_mixture": 0.0,
+    "members_in_mixture": 1,
+    "true_exploitability_of_mixture_1_1": 1.0,
+    "regret_of_state_average_1_1": 1.0
+   },
+   {
+    "iteration": 2,
+    "population_metric_of_mixture": 0.0,
+    "members_in_mixture": 1,
+    "true_exploitability_of_mixture_1_1": 0.9,
+    "regret_of_state_average_1_1": 0.9
+   },
+   {
+    "iteration": 5,
+    "population_metric_of_mixture": 0.0,
+    "members_in_mixture": 1,
+    "true_exploitability_of_mixture_1_1": 0.81,
+    "regret_of_state_average_1_1": 0.81
+   },
+   {
+    "iteration": 10,
+    "population_metric_of_mixture": 4.89e-18,
+    "members_in_mixture": 5,
+    "true_exploitability_of_mixture_1_1": 0.827033,
+    "regret_of_state_average_1_1": 0.718992
+   },
+   {
+    "iteration": 15,
+    "population_metric_of_mixture": 1.47e-17,
+    "members_in_mixture": 11,
+    "true_exploitability_of_mixture_1_1": 0.590758,
+    "regret_of_state_average_1_1": 0.266189
+   },
+   {
+    "iteration": 20,
+    "population_metric_of_mixture": 4.27e-17,
+    "members_in_mixture": 13,
+    "true_exploitability_of_mixture_1_1": 0.658084,
+    "regret_of_state_average_1_1": 0.208673
+   }
+  ]
+ },
+ "6_seat_order_bug": {
+  "scope": "The winner counts are for the committed game.py. The values are for the cap-5 model with this bug added; they are not values of the playable game, which has no cap, starts at 0 energy, allows any Defend level at any time and limits consecutive defences.",
+  "attack_clashes_both_at_3_energy": [
+   "A1 v A1: rules say none, committed game says none",
+   "A1 v A2: rules say second, committed game says first",
+   "A1 v A3: rules say second, committed game says first",
+   "A2 v A1: rules say first, committed game says first",
+   "A2 v A2: rules say none, committed game says none",
+   "A2 v A3: rules say second, committed game says first",
+   "A3 v A1: rules say first, committed game says first",
+   "A3 v A2: rules say first, committed game says first",
+   "A3 v A3: rules say none, committed game says none"
+  ],
+  "joint_actions_checked": 1296,
+  "wrong_winner": 47,
+  "wrong_by_pair": {
+   "A1 v A2": 20,
+   "A1 v A3": 15,
+   "A2 v A3": 12
+  },
+  "value_to_first_player_from_1_1_with_this_bug_only_cap_5": {
+   "g=1": 0.099273,
+   "g=0.9": 0.072256
+  },
+  "fair_value": 0.0,
+  "value_bracket_width_worst_state": 2.29e-13
+ }
+}

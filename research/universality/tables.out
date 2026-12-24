@@ -1,0 +1,58 @@
+
+|table|error at 60, 120, 240|verdict at 240|width of bounds at 480|distance to bounds at 480|midpoint error at 480|
+| three_levels | 0.053, 0.022, 0.017 | supported | 0.002 | 0.005 | 0.005 |
+| top_cheapest | 0.025, 0.013, 0.007 | supported | 0.000 | 0.004 | 0.004 |
+| weak_half | 0.028, 0.017, 0.009 | supported | 0.001 | 0.005 | 0.005 |
+| hits_asym | 0.133, 0.086, 0.053 | supported | 0.001 | 0.032 | 0.032 |
+| two_weak | 0.040, 0.023, 0.013 | supported | 0.000 | 0.007 | 0.007 |
+| leak_both_.3 | 0.153, 0.040, 0.003 | supported | 0.000 | 0.000 | 0.000 |
+| leak_both_.05 | 0.435, 0.395, 0.275 | open | 0.003 | 0.126 | 0.128 |
+| leak_one | 0.165, 0.110, 0.071 | supported | 0.004 | 0.043 | 0.045 |
+| cover | 0.468, 0.368, 0.247 | open | 0.004 | 0.120 | 0.122 |
+| single_attack | 0.446, 0.356, 0.241 | open | 0.000 | 0.119 | 0.119 |
+| single_free | 0.106, 0.055, 0.024 | supported | 0.056 | 0.000 | 0.028 |
+| income_sym | 0.089, 0.053, 0.030 | supported | 0.000 | 0.016 | 0.016 |
+| income_asym | 0.087, 0.053, 0.029 | supported | 0.000 | 0.016 | 0.016 |
+| clash_.7 | 0.307, 0.173, 0.071 | supported | 0.000 | 0.016 | 0.016 |
+| gamble_clip | 0.047, 0.036, 0.027 | supported | 0.000 | 0.020 | 0.020 |
+| outcome_costs | 0.042, 0.019, 0.010 | supported | 0.009 | 0.005 | 0.005 |
+| outcome_costs2 | 0.077, 0.046, 0.041 | failed | 0.001 | 0.034 | 0.035 |
+| charge_5v1 | 0.033, 0.011, 0.006 | supported | 0.000 | 0.003 | 0.003 |
+| cyclic | 0.042, 0.002, 0.000 | supported | 0.000 | 0.000 | 0.000 |
+| two_tops | 0.340, 0.251, 0.140 | open | 0.000 | 0.046 | 0.046 |
+{'FAILED': 1, 'open': 4, 'supported': 15} | distance falls at every doubling or is 0: 19 of 20 | at 480 distance <.05: 17 <.1: 17 | width<.02 at 480: 19 of these midpoint error falls at every doubling: 18 | midpoint error does not always fall: ['cyclic']
+
+|table|error at 60, 120, 240|verdict at 240|width of bounds at 480|distance to bounds at 480|midpoint error at 480|
+| r5_const | 0.331, 0.169, 0.161 | failed | 0.414 | 0.050 | 0.135 |
+| r9_var | 0.148, 0.089, 0.087 | failed | 0.511 | 0.022 | 0.199 |
+| r16_var | 0.496, 0.382, 0.234 | open | 0.000 | 0.067 | 0.067 |
+| r26_var | 0.068, 0.056, 0.043 | supported | 0.000 | 0.031 | 0.031 |
+| r37_const | 0.060, 0.009, 0.000 | supported | 0.000 | 0.000 | 0.000 |
+| r38_var | 0.503, 0.338, 0.154 | open | 0.001 | 0.031 | 0.032 |
+| r40_const | 0.165, 0.026, 0.002 | supported | 0.000 | 0.000 | 0.000 |
+| r45_var | 0.543, 0.331, 0.153 | open | 0.001 | 0.027 | 0.027 |
+| r47_var | 0.144, 0.091, 0.050 | supported | 0.008 | 0.020 | 0.020 |
+| r50_var | 0.745, 0.713, 0.664 | failed | 0.363 | 0.544 | 0.565 |
+| r60_var | 0.282, 0.200, 0.133 | open | 0.000 | 0.084 | 0.084 |
+| r63_var | 0.331, 0.246, 0.140 | open | 0.000 | 0.093 | 0.093 |
+| r66_const | 0.342, 0.182, 0.067 | supported | 0.000 | 0.009 | 0.009 |
+| r73_var | 0.420, 0.324, 0.251 | open | 0.054 | 0.174 | 0.174 |
+| r79_var | 0.104, 0.085, 0.109 | failed | 0.282 | 0.016 | 0.100 |
+| r83_var | 0.581, 0.480, 0.383 | open | 0.002 | 0.309 | 0.309 |
+| r94_var | 0.413, 0.309, 0.216 | open | 0.000 | 0.145 | 0.145 |
+| r96_var | 0.169, 0.072, 0.016 | supported | 0.000 | 0.001 | 0.001 |
+| r106_var | 0.895, 0.859, 0.788 | failed | 0.001 | 0.666 | 0.666 |
+| r115_var | 0.517, 0.441, 0.365 | open | 0.364 | 0.294 | 0.294 |
+| r120_var | 0.210, 0.066, 0.025 | supported | 0.000 | 0.013 | 0.013 |
+| r125_const | 0.047, 0.007, 0.000 | supported | 0.000 | 0.000 | 0.000 |
+| r129_var | 0.280, 0.217, 0.164 | open | 0.040 | 0.122 | 0.122 |
+| r131_var | 0.370, 0.322, 0.275 | open | 0.109 | 0.229 | 0.229 |
+| r132_var | 0.213, 0.147, 0.102 | open | 0.000 | 0.071 | 0.071 |
+| r145_const | 0.377, 0.146, 0.024 | supported | 0.000 | 0.001 | 0.001 |
+| r155_var | 0.229, 0.132, 0.073 | supported | 0.000 | 0.039 | 0.039 |
+| r169_var | 0.161, 0.147, 0.132 | open | 0.333 | 0.114 | 0.144 |
+| r172_var | 0.227, 0.182, 0.138 | open | 0.000 | 0.100 | 0.100 |
+| r178_var | 0.176, 0.113, 0.071 | supported | 0.000 | 0.043 | 0.043 |
+| r309_const | 0.618, 0.586, 0.559 | failed | 0.415 | 0.524 | 0.524 |
+| r329_const | 0.169, 0.145, 0.125 | open | 0.680 | 0.000 | 0.090 |
+{'FAILED': 6, 'open': 15, 'supported': 11} | distance falls at every doubling or is 0: 32 of 32 | at 480 distance <.05: 16 <.1: 21 | width<.02 at 480: 21 of these midpoint error falls at every doubling: 21 | midpoint error does not always fall: ['r9_var', 'r79_var', 'r169_var']

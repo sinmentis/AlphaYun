@@ -1,0 +1,1 @@
+exact checks 173054 failures 0 | f' in [0.2500, 1.0000] largest |f''|/bound 1.000 largest |du|/bound 1.000

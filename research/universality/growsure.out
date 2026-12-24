@@ -1,0 +1,26 @@
+r35_nonmono full [sure P1, sure P2, both can hold, states] {4: [0, 25, 0, 25], 8: [0, 81, 0, 81], 16: [0, 289, 0, 289], 32: [0, 1089, 0, 1089]}
+r54_nonmono full [sure P1, sure P2, both can hold, states] {4: [0, 25, 0, 25], 8: [0, 81, 0, 81], 16: [0, 289, 0, 289], 32: [0, 1089, 0, 1089]}
+r74_nonmono full [sure P1, sure P2, both can hold, states] {4: [25, 0, 0, 25], 8: [81, 0, 0, 81], 16: [289, 0, 0, 289], 32: [1089, 0, 0, 1089]}
+r78_nonmono full [sure P1, sure P2, both can hold, states] {4: [25, 0, 0, 25], 8: [81, 0, 0, 81], 16: [289, 0, 0, 289], 32: [1089, 0, 0, 1089]}
+r81_nonmono full [sure P1, sure P2, both can hold, states] {4: [25, 0, 0, 25], 8: [81, 0, 0, 81], 16: [289, 0, 0, 289], 32: [1089, 0, 0, 1089]}
+r85_nonmono full [sure P1, sure P2, both can hold, states] {4: [25, 0, 0, 25], 8: [81, 0, 0, 81], 16: [289, 0, 0, 289], 32: [1089, 0, 0, 1089]}
+r92_nonmono full [sure P1, sure P2, both can hold, states] {4: [0, 25, 0, 25], 8: [0, 81, 0, 81], 16: [0, 289, 0, 289], 32: [0, 1089, 0, 1089]}
+r117_nonmono full [sure P1, sure P2, both can hold, states] {4: [0, 25, 0, 25], 8: [0, 81, 0, 81], 16: [0, 289, 0, 289], 32: [0, 1089, 0, 1089]}
+r126_nonmono full [sure P1, sure P2, both can hold, states] {4: [25, 0, 0, 25], 8: [81, 0, 0, 81], 16: [289, 0, 0, 289], 32: [1089, 0, 0, 1089]}
+r138_nonmono full [sure P1, sure P2, both can hold, states] {4: [25, 0, 0, 25], 8: [81, 0, 0, 81], 16: [289, 0, 0, 289], 32: [1089, 0, 0, 1089]}
+r147_nonmono full [sure P1, sure P2, both can hold, states] {4: [25, 0, 0, 25], 8: [81, 0, 0, 81], 16: [289, 0, 0, 289], 32: [1089, 0, 0, 1089]}
+r163_nonmono full [sure P1, sure P2, both can hold, states] {4: [25, 0, 0, 25], 8: [81, 0, 0, 81], 16: [289, 0, 0, 289], 32: [1089, 0, 0, 1089]}
+r168_nonmono full [sure P1, sure P2, both can hold, states] {4: [0, 25, 0, 25], 8: [0, 81, 0, 81], 16: [0, 289, 0, 289], 32: [0, 1089, 0, 1089]}
+r175_nonmono PARTIAL [sure P1, sure P2, both can hold, states] {4: [3, 0, 22, 25], 8: [12, 0, 0, 81], 16: [41, 0, 0, 289], 32: [105, 0, 0, 1089]}
+r215_nonmono full [sure P1, sure P2, both can hold, states] {4: [25, 0, 0, 25], 8: [81, 0, 0, 81], 16: [289, 0, 0, 289], 32: [1089, 0, 0, 1089]}
+r229_nonmono full [sure P1, sure P2, both can hold, states] {4: [25, 0, 0, 25], 8: [81, 0, 0, 81], 16: [289, 0, 0, 289], 32: [1089, 0, 0, 1089]}
+r243_nonmono PARTIAL [sure P1, sure P2, both can hold, states] {4: [0, 10, 15, 25], 8: [0, 26, 55, 81], 16: [0, 58, 231, 289], 32: [0, 122, 967, 1089]}
+r251_nonmono full [sure P1, sure P2, both can hold, states] {4: [0, 25, 0, 25], 8: [0, 81, 0, 81], 16: [0, 289, 0, 289], 32: [0, 1089, 0, 1089]}
+r275_nonmono full [sure P1, sure P2, both can hold, states] {4: [25, 0, 0, 25], 8: [81, 0, 0, 81], 16: [289, 0, 0, 289], 32: [1089, 0, 0, 1089]}
+r277_nonmono full [sure P1, sure P2, both can hold, states] {4: [0, 25, 0, 25], 8: [0, 81, 0, 81], 16: [0, 289, 0, 289], 32: [0, 1089, 0, 1089]}
+r282_nonmono full [sure P1, sure P2, both can hold, states] {4: [25, 0, 0, 25], 8: [81, 0, 0, 81], 16: [289, 0, 0, 289], 32: [1089, 0, 0, 1089]}
+r292_nonmono full [sure P1, sure P2, both can hold, states] {4: [25, 0, 0, 25], 8: [81, 0, 0, 81], 16: [289, 0, 0, 289], 32: [1089, 0, 0, 1089]}
+r306_nonmono full [sure P1, sure P2, both can hold, states] {4: [25, 0, 0, 25], 8: [81, 0, 0, 81], 16: [289, 0, 0, 289], 32: [1089, 0, 0, 1089]}
+r318_nonmono full [sure P1, sure P2, both can hold, states] {4: [0, 25, 0, 25], 8: [0, 81, 0, 81], 16: [0, 289, 0, 289], 32: [0, 1089, 0, 1089]}
+growing PARTIAL [sure P1, sure P2, both can hold, states] {4: [0, 0, 0, 25], 8: [0, 0, 0, 81], 16: [0, 0, 0, 289], 32: [0, 0, 0, 1089]}
+88 {'two_sided_hold': 63, 'one_value_everywhere': 22, 'other': 3}

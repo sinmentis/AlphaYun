@@ -1,0 +1,6 @@
+(4, 3, 3, 1) weak P2 only s 60 max err 0.6497 at share 0.750 mean 0.0647 width 1.7e-13 ('law', array([0., 0.]), 'P', array([0., 0.])) sweeps 20 0s
+(4, 3, 3, 1) weak P2 only s 120 max err 0.6230 at share 0.750 mean 0.0529 width 1.7e-16 ('law', array([0., 0.]), 'P', array([0., 0.])) sweeps 40 0s
+(4, 3, 3, 1) weak P2 only s 240 max err 0.5611 at share 0.750 mean 0.0406 width 1.6e-08 ('law', array([0., 0.]), 'P', array([0., 0.])) sweeps 60 2s
+(4, 3, 3, 1) weak P2 only s 480 max err 0.4745 at share 0.750 mean 0.0296 width 7.1e-06 ('law', array([0., 0.]), 'P', array([0., 0.])) sweeps 80 13s
+(4, 3, 3, 1) weak P2 only s 960 max err 0.3799 at share 0.750 mean 0.0208 width 1.3e-04 ('law', array([0., 0.]), 'P', array([0., 0.])) sweeps 100 74s
+(4, 3, 3, 1) weak P2 only s 1920 max err 0.2919 at share 0.750 mean 0.0141 width 1.8e-04 ('law', array([0., 0.]), 'P', array([0., 0.])) sweeps 140 390s

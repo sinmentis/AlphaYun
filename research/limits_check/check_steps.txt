@@ -1,0 +1,4 @@
+L 1 states 4000 violations 0
+  largest value/bound: {'E1 slope of penalty': 0.0864, 'E2 q against s': 0.5, 'E2 q large': 0.00159, 'E3 upper': 0.99, 'E3 lower': 0.8, 'E4 right end': 9.73e-06, 'Lemma 2 bound': -9.0, '|X|': 0.333, '(5.1) exact': 7.35e-16, '(5.2) shift of the zero': 0.133, '(5.3) denominator': 0.00457}
+U 2 states 4000 violations 0
+  largest value/bound: {'E1 slope of penalty': 0.77, 'E2 q against s': 0.499, 'E2 q large': 0.00662, 'E3 upper': 0.99, 'E3 lower': 0.8, 'E4 right end': 7.15e-06, 'Lemma 2 bound': -9.0, '|X|': 0.333, '(5.1) exact': 5.03e-19, '(5.2) shift of the zero': 0.167, '(5.3) denominator': 0.000208}

@@ -1,0 +1,4 @@
+Prediction written before the solve. Separate ammunition a_i and shields b_i, every attack costs 1 ammunition, every counter 1 shield, top and weak attack, charging either stock allowed.
+P -> min(1, a1/(a2+min(b2,a1)))            if a1+b1 > a2+b2
+P -> max(0, 1 - a2/(a1+min(b1,a2)))        if a1+b1 < a2+b2    (jump on equality unless shields suffice: b1>=a2, b2>=a1 gives a1/(a1+a2))
+Test: directions in {1..6}^4 times N/6, N=12,24,42; directions with equal totals and scarce shields excluded. Supported if mean and max error fall at both steps.

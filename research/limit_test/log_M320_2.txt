@@ -1,0 +1,8 @@
+320 2 (4, 1, 2, 2, 2, 1) sweeps 2 width 0e+00 gap 8e-15 res 0e+00 0s
+320 5 (5, 0, 5, 0, 2, 5) sweeps 59 width 1e-10 gap 2e-14 res 4e-12 72s
+320 8 (6, 3, 2, 0, 0, 4) sweeps 33 width 6e-11 gap 4e-15 res 7e-12 3s
+320 11 (3, 4, 6, 0, 4, 4) sweeps 22 width 2e-11 gap 4e-15 res 3e-12 24s
+320 14 (6, 1, 6, 6, 1, 0) sweeps 2 width 0e+00 gap 2e-15 res 0e+00 0s
+320 17 (5, 4, 2, 2, None, 2) sweeps 2 width 0e+00 gap 6e-15 res 0e+00 0s
+320 20 (2, 6, 6, 4, 0, 1) sweeps 2 width 0e+00 gap 4e-15 res 0e+00 0s
+320 23 (2, 2, 6, 4, 1, 1) sweeps 2 width 0e+00 gap 4e-15 res 0e+00 0s

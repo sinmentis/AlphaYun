@@ -1,0 +1,10 @@
+(3, 1, 3, 2) gain 4,1 max stage residual 2.8e-16 C residual 1.4e-16
+(2, 3, 4, 1) cover P1 only max stage residual 2.2e-16 C residual 1.1e-16
+(4, 2, 4, 2) cover both weak 2,2 max stage residual 1.6e-15 C residual 4.0e-14
+(2, 1, 4, 1) weak P2 only max stage residual 9.6e-08 C residual 9.6e-08
+(5, 0, 2, 1) weak cost 1,3 max stage residual 7.4e-08 C residual 7.4e-08
+(4, 3, 3, 1) cap .6,1 max stage residual 8.3e-17 C residual 0.0e+00
+limit [1, 2] 0 1 max stage residual 2.8e-15
+limit [1, 2, 3] 0 4 max stage residual 7.4e-14
+limit [1, 3] 1 2 max stage residual 5.6e-16
+worst 9.625300223525812e-08 | worst stage-value difference in mixing.jsonl 1.7726660789949624e-11

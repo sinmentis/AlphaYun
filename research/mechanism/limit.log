@@ -1,0 +1,43 @@
+costs [1, 2] d 0 K 1 s 30 err new law 0.0652 (all counters 0.0710) err C1/C2 law 0.3103 P(.2,.3,.4) [0.    0.    0.234] {'sweeps': 15.0, 'gap': 5.2e-15, 'width': 5.1e-07, 'res': 1.3e-05, 't': 0.18}
+costs [1, 2] d 0 K 1 s 60 err new law 0.0389 (all counters 0.0406) err C1/C2 law 0.3220 P(.2,.3,.4) [0.    0.    0.218] {'sweeps': 15.0, 'gap': 9.2e-15, 'width': 2.6e-07, 'res': 1.3e-05, 't': 0.2}
+costs [1, 2] d 0 K 1 s 120 err new law 0.0218 (all counters 0.0222) err C1/C2 law 0.3277 P(.2,.3,.4) [0.    0.    0.209] {'sweeps': 15.0, 'gap': 1.7e-14, 'width': 1.3e-07, 'res': 1.3e-05, 't': 0.76}
+costs [1, 2] d 0 K 1 s 240 err new law 0.0116 (all counters 0.0117) err C1/C2 law 0.3305 P(.2,.3,.4) [0.    0.    0.205] {'sweeps': 15.0, 'gap': 4.1e-14, 'width': 6.3e-08, 'res': 1.3e-05, 't': 3.0}
+costs [1, 2] d 0 K 2 s 30 err new law 0.0515 (all counters 0.0551) err C1/C2 law 0.2333 P(.2,.3,.4) [0.    0.142 0.336] {'sweeps': 15.0, 'gap': 9.7e-15, 'width': 3.3e-07, 'res': 1.2e-05, 't': 0.15}
+costs [1, 2] d 0 K 2 s 60 err new law 0.0289 (all counters 0.0303) err C1/C2 law 0.2373 P(.2,.3,.4) [0.    0.142 0.329] {'sweeps': 15.0, 'gap': 1.5e-14, 'width': 1.6e-07, 'res': 1.2e-05, 't': 0.56}
+costs [1, 2] d 0 K 2 s 120 err new law 0.0200 (all counters 0.0202) err C1/C2 law 0.2437 P(.2,.3,.4) [0.    0.132 0.326] {'sweeps': 15.0, 'gap': 2.9e-14, 'width': 7.8e-08, 'res': 1.2e-05, 't': 2.2}
+costs [1, 2] d 0 K 2 s 240 err new law 0.0108 (all counters 0.0109) err C1/C2 law 0.2469 P(.2,.3,.4) [0.    0.127 0.324] {'sweeps': 15.0, 'gap': 4.5e-14, 'width': 3.9e-08, 'res': 1.2e-05, 't': 9.1}
+costs [1, 2] d 0 K 4 s 30 err new law 0.0369 (all counters 0.0636) err C1/C2 law 0.1482 P(.2,.3,.4) [0.109 0.244 0.382] {'sweeps': 15.0, 'gap': 4.3e-14, 'width': 1.3e-06, 'res': 3.6e-05, 't': 0.47}
+costs [1, 2] d 0 K 4 s 60 err new law 0.0323 (all counters 0.0346) err C1/C2 law 0.1525 P(.2,.3,.4) [0.093 0.249 0.38 ] {'sweeps': 15.0, 'gap': 4.3e-14, 'width': 5.2e-07, 'res': 3.6e-05, 't': 2.1}
+costs [1, 2] d 0 K 4 s 120 err new law 0.0183 (all counters 0.0184) err C1/C2 law 0.1597 P(.2,.3,.4) [0.084 0.247 0.379] {'sweeps': 15.0, 'gap': 6.9e-14, 'width': 2.3e-07, 'res': 3.6e-05, 't': 8.9}
+costs [1, 2] d 0 K 4 s 180 err new law 0.0129 (all counters 0.0130) err C1/C2 law 0.1620 P(.2,.3,.4) [0.08  0.246 0.379] {'sweeps': 15.0, 'gap': 8.8e-14, 'width': 1.5e-07, 'res': 3.6e-05, 't': 22.0}
+costs [1, 2, 3] d 0 K 1 s 30 err new law 0.0676 (all counters 0.0725) err C1/C2 law 0.3226 P(.2,.3,.4) [0.    0.    0.248] {'sweeps': 15.0, 'gap': 7.7e-15, 'width': 7.7e-07, 'res': 1.1e-05, 't': 0.11}
+costs [1, 2, 3] d 0 K 1 s 60 err new law 0.0430 (all counters 0.0462) err C1/C2 law 0.3279 P(.2,.3,.4) [0.    0.    0.226] {'sweeps': 15.0, 'gap': 8.9e-15, 'width': 3.6e-07, 'res': 1.1e-05, 't': 0.47}
+costs [1, 2, 3] d 0 K 1 s 120 err new law 0.0233 (all counters 0.0248) err C1/C2 law 0.3306 P(.2,.3,.4) [0.    0.    0.214] {'sweeps': 15.0, 'gap': 2.5e-14, 'width': 1.8e-07, 'res': 1.1e-05, 't': 1.8}
+costs [1, 2, 3] d 0 K 1 s 240 err new law 0.0146 (all counters 0.0148) err C1/C2 law 0.3320 P(.2,.3,.4) [0.    0.    0.207] {'sweeps': 15.0, 'gap': 5e-14, 'width': 8.7e-08, 'res': 1.1e-05, 't': 7.1}
+costs [1, 2, 3] d 0 K 4 s 30 err new law 0.0451 (all counters 0.1158) err C1/C2 law 0.1513 P(.2,.3,.4) [0.115 0.257 0.381] {'sweeps': 15.0, 'gap': 4.4e-14, 'width': 9.8e-07, 'res': 2.4e-05, 't': 1.3}
+costs [1, 2, 3] d 0 K 4 s 60 err new law 0.0236 (all counters 0.0549) err C1/C2 law 0.1555 P(.2,.3,.4) [0.096 0.25  0.38 ] {'sweeps': 15.0, 'gap': 4.4e-14, 'width': 3.1e-07, 'res': 2.4e-05, 't': 5.3}
+costs [1, 2, 3] d 0 K 4 s 120 err new law 0.0181 (all counters 0.0286) err C1/C2 law 0.1597 P(.2,.3,.4) [0.085 0.247 0.379] {'sweeps': 15.0, 'gap': 5.2e-14, 'width': 1.7e-07, 'res': 2.4e-05, 't': 21.0}
+costs [1, 2, 3] d 0 K 4 s 180 err new law 0.0146 (all counters 0.0194) err C1/C2 law 0.1620 P(.2,.3,.4) [0.081 0.246 0.379] {'sweeps': 15.0, 'gap': 5.2e-14, 'width': 1.2e-07, 'res': 2.4e-05, 't': 52.0}
+costs [1, 2, 3] d 0 K 2 s 30 err new law 0.0456 (all counters 0.0663) err C1/C2 law 0.2333 P(.2,.3,.4) [0.    0.164 0.339] {'sweeps': 15.0, 'gap': 5.9e-15, 'width': 3.7e-07, 'res': 1e-05, 't': 0.43}
+costs [1, 2, 3] d 0 K 2 s 60 err new law 0.0394 (all counters 0.0435) err C1/C2 law 0.2373 P(.2,.3,.4) [0.    0.144 0.33 ] {'sweeps': 15.0, 'gap': 1.1e-14, 'width': 1.9e-07, 'res': 1e-05, 't': 2.1}
+costs [1, 2, 3] d 0 K 2 s 120 err new law 0.0227 (all counters 0.0231) err C1/C2 law 0.2437 P(.2,.3,.4) [0.    0.133 0.326] {'sweeps': 15.0, 'gap': 1.9e-14, 'width': 7.4e-08, 'res': 1e-05, 't': 12.0}
+costs [1, 2, 3] d 0 K 2 s 240 err new law 0.0127 (all counters 0.0128) err C1/C2 law 0.2469 P(.2,.3,.4) [0.    0.127 0.324] {'sweeps': 15.0, 'gap': 5.7e-14, 'width': 3.3e-08, 'res': 1e-05, 't': 750.0}
+costs [1, 3] d 1 K 2 s 30 err new law 0.0504 (all counters 0.0868) err C1/C2 law 0.2097 P(.2,.3,.4) [0.    0.    0.207] {'sweeps': 45.0, 'gap': 3.1e-15, 'width': 0.11, 'res': 4.4e-16, 't': 0.026}
+costs [1, 3] d 1 K 2 s 60 err new law 0.0322 (all counters 0.0403) err C1/C2 law 0.2213 P(.2,.3,.4) [0.    0.    0.185] {'sweeps': 45.0, 'gap': 6.3e-15, 'width': 0.072, 'res': 7.8e-16, 't': 0.1}
+costs [1, 3] d 1 K 2 s 120 err new law 0.0220 (all counters 0.0262) err C1/C2 law 0.2107 P(.2,.3,.4) [0.    0.    0.175] {'sweeps': 45.0, 'gap': 1.2e-14, 'width': 0.03, 'res': 2e-15, 't': 0.4}
+costs [1, 3] d 1 K 2 s 240 err new law 0.0094 (all counters 0.0113) err C1/C2 law 0.2137 P(.2,.3,.4) [0.    0.    0.169] {'sweeps': 45.0, 'gap': 3.2e-14, 'width': 0.014, 'res': 7.3e-15, 't': 1.6}
+costs [1] d 0 K 2 s 30 err new law 0.1604 (all counters 0.1797) err C1/C2 law 0.2706 P(.2,.3,.4) [0.    0.032 0.194] {'sweeps': 30.0, 'gap': 8.9e-16, 'width': 1.9e-06, 'res': 4.5e-06, 't': 0.14}
+costs [1] d 0 K 2 s 60 err new law 0.1025 (all counters 0.1128) err C1/C2 law 0.3160 P(.2,.3,.4) [0.    0.006 0.12 ] {'sweeps': 30.0, 'gap': 1.1e-15, 'width': 7.3e-06, 'res': 3.5e-05, 't': 0.55}
+costs [1] d 0 K 2 s 120 err new law 0.0451 (all counters 0.0490) err C1/C2 law 0.3566 P(.2,.3,.4) [0.    0.    0.051] {'sweeps': 30.0, 'gap': 1e-15, 'width': 5.7e-05, 'res': 0.0024, 't': 2.0}
+costs [1] d 0 K 2 s 240 err new law 0.0096 (all counters 0.0104) err C1/C2 law 0.3903 P(.2,.3,.4) [0.    0.    0.011] {'sweeps': 45.0, 'gap': 1.6e-11, 'width': 6.5e-06, 'res': 0.0016, 't': 12.0}
+costs [3] d 0 K 2 s 30 err new law 0.2137 (all counters 0.2723) err C1/C2 law 0.2360 P(.2,.3,.4) [0.003 0.07  0.242] {'sweeps': 45.0, 'gap': 7.8e-16, 'width': 4.2e-06, 'res': 4.4e-06, 't': 0.22}
+costs [3] d 0 K 2 s 60 err new law 0.1568 (all counters 0.1910) err C1/C2 law 0.2835 P(.2,.3,.4) [0.    0.021 0.174] {'sweeps': 45.0, 'gap': 1e-15, 'width': 5e-06, 'res': 4.4e-06, 't': 0.86}
+costs [3] d 0 K 2 s 120 err new law 0.0926 (all counters 0.1097) err C1/C2 law 0.3272 P(.2,.3,.4) [0.    0.003 0.101] {'sweeps': 45.0, 'gap': 1e-15, 'width': 8.1e-06, 'res': 6.2e-06, 't': 3.3}
+costs [3] d 0 K 2 s 240 err new law 0.0360 (all counters 0.0419) err C1/C2 law 0.3651 P(.2,.3,.4) [0.    0.    0.039] {'sweeps': 45.0, 'gap': 1.1e-15, 'width': 1.9e-05, 'res': 2.5e-05, 't': 13.0}
+costs [1, 2] d 0 K 0 s 30 err new law 0.0000 (all counters 0.0000) err C1/C2 law 0.4839 P(.2,.3,.4) [0. 0. 0.] {'sweeps': 45.0, 'gap': 0.0, 'width': 1.0, 'res': 0.0, 't': 0.0017}
+costs [1, 2] d 0 K 0 s 60 err new law 0.0000 (all counters 0.0000) err C1/C2 law 0.4918 P(.2,.3,.4) [0. 0. 0.] {'sweeps': 45.0, 'gap': 0.0, 'width': 1.0, 'res': 0.0, 't': 0.0061}
+costs [1, 2] d 0 K 0 s 120 err new law 0.0000 (all counters 0.0000) err C1/C2 law 0.4959 P(.2,.3,.4) [0. 0. 0.] {'sweeps': 45.0, 'gap': 0.0, 'width': 1.0, 'res': 0.0, 't': 0.024}
+costs [1, 2] d 0 K 0 s 240 err new law 0.0000 (all counters 0.0000) err C1/C2 law 0.4979 P(.2,.3,.4) [0. 0. 0.] {'sweeps': 45.0, 'gap': 0.0, 'width': 1.0, 'res': 0.0, 't': 0.1}
+costs [1, 2, 3] d 0 K 8 s 30 err new law 0.0611 (all counters 0.1292) err C1/C2 law 0.0690 P(.2,.3,.4) [0.178 0.282 0.389] {'sweeps': 15.0, 'gap': 1e-12, 'width': 2e-06, 'res': 4.4e-05, 't': 3.8}
+costs [1, 2, 3] d 0 K 8 s 60 err new law 0.0346 (all counters 0.0699) err C1/C2 law 0.0847 P(.2,.3,.4) [0.171 0.285 0.393] {'sweeps': 15.0, 'gap': 1.3e-12, 'width': 9.3e-07, 'res': 4.4e-05, 't': 16.0}
+costs [1, 2, 3] d 0 K 8 s 100 err new law 0.0137 (all counters 0.0437) err C1/C2 law 0.0977 P(.2,.3,.4) [0.159 0.287 0.391] {'sweeps': 15.0, 'gap': 1.5e-12, 'width': 5.7e-07, 'res': 4.4e-05, 't': 47.0}
