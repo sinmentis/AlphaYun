@@ -8,8 +8,12 @@ Bor-Bor Zan, or Yun (运), is a hand game for two. Every round, both players cha
 
 [Play](#play) · [Rules](#rules) · [Best strategy](#the-best-strategy) · [Solve your own rules](#solve-your-own-rules) · [Paper (draft)](https://rlsn.github.io/alphayun/)
 
+**[Play in your browser](https://rlsn.github.io/alphayun/play/)** against the best strategy, with nothing to install.
+
 ## Play
-You need Python 3.10, 3.11 or 3.12 (tested with 3.12). The pinned packages have no ready-made builds for newer versions. From the root of the repository:
+The quickest way is the [browser version](https://rlsn.github.io/alphayun/play/). It has up to 10 energy, and you can change the starting energy, the cost of defending and the limit on defences in a row.
+
+The terminal version lets you change every rule. You need Python 3.10, 3.11 or 3.12 (tested with 3.12). The pinned packages have no ready-made builds for newer versions. From the root of the repository:
 ```
 pip install -r requirements.txt
 python src/main.py
@@ -101,6 +105,7 @@ python src/main.py --bot src/model/ckpts/bot.ckpt
 | Path | Content |
 | --- | --- |
 | [src/game](./src/game), [src/main.py](./src/main.py) | the playable game |
+| [web](./web) | the browser version; `python web/build.py` solves its strategies and writes `web/index.html` |
 | [src/model](./src/model) | the rule (`env.py`), solver (`exact.py`), limit law (`limit.py`), training and evaluation |
 | [tests](./tests) | run them with `python -m pytest tests` |
 | [docs/details.md](./docs/details.md) | solver guarantees, training, the limit law in code, changes from the original code |

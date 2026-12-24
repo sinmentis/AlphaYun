@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Beat the best at Yun</title>
+<meta name="description" content="Play the hand game Yun (Bor-Bor Zan) in your browser against a computer that uses the solved best strategy.">
+<style>
+:root{color-scheme:dark;--night:#1c2a63;--deep:#141f4d;--rim:#3a4a92;--paper:#fffaf0;--ink:#171c36;--text:#f3f4ff;--soft:#bcc5ee;
+  --charge:#ffd13b;--attack:#ff6b52;--defend:#3fd0a8;--kai:"Kaiti SC",STKaiti,KaiTi,BiauKai,"AR PL UKai CN","Noto Serif CJK SC","Songti SC",serif}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--night);color:var(--text);font:1rem/1.5 ui-rounded,"SF Pro Rounded","Hiragino Maru Gothic ProN","Segoe UI",system-ui,sans-serif;overflow-x:clip}
+h1,h2,p{margin:0}
+h1{font-size:clamp(1.7rem,4.6vw,2.6rem);line-height:1.08;letter-spacing:-.01em;text-wrap:balance}
+h2{font-size:1.3rem;line-height:1.25;margin-bottom:.6rem}
+a{color:inherit;text-underline-offset:.18em}
+button,select,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.band{padding-inline:max(5vw,16px)}
+.wrap{max-width:60rem;margin-inline:auto}
+header .wrap{display:flex;flex-wrap:wrap;gap:.5rem 2rem;justify-content:space-between;align-items:end;padding-block:1.4rem 1rem}
+header p{color:var(--soft);margin-top:.35rem;max-width:36rem}
+header .wrap>div{flex:1 1 24rem}
+#score{text-align:right;color:var(--soft);font-size:.94rem;max-width:17rem}
+#score b{display:block;color:var(--text);font-size:1.25rem;font-variant-numeric:tabular-nums}
+
+#arena{background:var(--deep);border-block:1px solid var(--rim)}
+#arena .wrap{display:grid;grid-template-columns:1fr minmax(15rem,1.25fr) 1fr;gap:.5rem 1.5rem;align-items:center;padding-block:1.3rem}
+.player{text-align:center}
+.player svg{width:min(9.5rem,100%);height:auto;display:block;margin:0 auto .2rem}
+.player h2{font-size:1.05rem;margin:0}
+.beads{display:grid;grid-template-columns:repeat(5,auto);justify-content:center;gap:5px;margin:.4rem auto 0}
+.beads i{width:15px;height:15px;border-radius:50%;border:2px solid var(--rim)}
+.beads i.on{background:var(--charge);border-color:var(--charge)}
+.num{font-variant-numeric:tabular-nums}
+.run{color:var(--soft);font-size:.88rem;min-height:1.35em}
+#clash{text-align:center}
+#shown{display:flex;justify-content:center;gap:1rem}
+.face{width:6.6rem;aspect-ratio:5/7;border-radius:.8rem;background:var(--paper);color:var(--ink);display:grid;place-content:center;justify-items:center;box-shadow:0 .35rem 0 #0b1330}
+.face span{font:3.7rem/1 var(--kai)}
+.face b{font-size:.95rem;font-weight:650}
+.face.charge{background:var(--charge)}.face.attack{background:var(--attack)}.face.defend{background:var(--defend)}
+.face.back{background:repeating-linear-gradient(45deg,#2c3b80 0 8px,#34458f 8px 16px);color:var(--text)}
+#result{font-weight:650;font-size:1.12rem;margin-top:.9rem;min-height:3.4rem;display:grid;place-content:center;text-wrap:balance}
+#verdict{color:var(--soft);font-size:.94rem;min-height:2.9em;text-wrap:balance}
+@media(prefers-reduced-motion:no-preference){
+  .face.new{animation:slap .28s cubic-bezier(.2,1.4,.5,1)}
+  @keyframes slap{from{transform:translateY(-.7rem) rotate(-5deg) scale(1.08)}}
+}
+
+#hand{padding-block:1.1rem .4rem}
+#moves{display:grid;grid-template-columns:repeat(7,1fr);gap:.6rem}
+.card{position:relative;overflow:hidden;border:0;border-radius:.8rem;color:var(--ink);cursor:pointer;padding:.55rem .3rem .6rem;min-height:8.6rem;display:grid;align-content:center;justify-items:center;box-shadow:0 .3rem 0 #0b1330}
+.card.charge{background:var(--charge)}.card.attack{background:var(--attack)}.card.defend{background:var(--defend)}
+.card span{font:2.7rem/1.05 var(--kai)}
+.card b{font-weight:650;line-height:1.2}
+.card small{font-size:.84rem;line-height:1.3;text-wrap:balance}
+.card:hover:not(:disabled){transform:translateY(-3px)}
+.card:active:not(:disabled){transform:translateY(2px);box-shadow:0 .1rem 0 #0b1330}
+.card:disabled{background:#27367a;color:#aab4e2;cursor:not-allowed;box-shadow:none}
+.card em{display:none;font-style:normal;font-weight:700;font-size:.95rem;margin-top:.25rem;background:var(--ink);color:#fff;border-radius:1rem;padding:.05rem .55rem;font-variant-numeric:tabular-nums}
+.hints .card em{display:block}
+.hints .card:disabled em{visibility:hidden}
+#bar{display:flex;flex-wrap:wrap;gap:.7rem 1.5rem;align-items:center;justify-content:space-between;padding-block:1rem 1.6rem}
+#meter{flex:1 1 18rem}
+#meter div{height:.7rem;border-radius:1rem;background:var(--rim);overflow:hidden;margin-top:.35rem}
+#meter i{display:block;height:100%;background:#fff;border-radius:1rem;transition:width .3s}
+.btn{border:2px solid var(--rim);background:none;border-radius:2rem;padding:.55rem 1.15rem;min-height:44px;cursor:pointer;font-weight:600}
+.btn:hover{border-color:var(--soft)}
+.btn.on{background:var(--text);color:var(--ink);border-color:var(--text)}
+.btn.main{background:var(--text);color:var(--ink);border-color:var(--text)}
+.btns{display:flex;flex-wrap:wrap;gap:.6rem}
+
+#table{background:var(--paper);color:var(--ink);padding-block:2rem}
+#table .btn{border-color:#c9c3b4}#table .btn:hover{border-color:var(--ink)}
+#table :focus-visible,.card:focus-visible{outline-color:#2948d8}
+#hand .card:focus-visible{outline-color:#fff}
+#table .soft{color:#565a70;max-width:44rem}
+.dials{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin-block:1.1rem}
+.dials label{font-weight:600;display:grid;gap:.3rem;align-content:end}
+select{width:100%;min-height:44px;border-radius:.6rem;border:2px solid #c9c3b4;background:#fff;color:var(--ink);padding:.3rem .6rem;font-size:1rem}
+#start{font-size:1.12rem;margin-top:1.2rem;text-wrap:pretty}
+
+#about .wrap{display:grid;grid-template-columns:1fr 1fr;gap:1.8rem 3rem;padding-block:2.2rem}
+#about p+p{margin-top:.7rem}
+#about ul{margin:0;padding-left:1.15rem}#about li{margin-bottom:.4rem}
+#log{list-style:none;padding:0;margin:0;max-height:17rem;overflow:auto;font-variant-numeric:tabular-nums}
+#log li{display:flex;gap:.8rem;border-bottom:1px solid var(--rim);padding:.35rem 0;margin:0}
+#log li span:first-child{color:var(--soft);flex:none;width:2rem}
+footer{border-top:1px solid var(--rim);color:var(--soft)}
+footer .wrap{padding-block:1.2rem 2rem;display:flex;flex-wrap:wrap;gap:.4rem 1.6rem}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+@media(max-width:720px){
+  #arena .wrap{grid-template-columns:1fr 1fr;gap:.4rem 1rem;padding-block:.8rem}
+  #you,#com{grid-row:1}
+  #clash{grid-column:1/-1;grid-row:2}
+  .player svg{width:5.2rem}
+  .beads i{width:12px;height:12px}
+  .face{width:4.6rem}.face span{font-size:2.5rem}.face b{font-size:.84rem}
+  #result{margin-top:.6rem;min-height:3.2rem;font-size:1.05rem}
+  #score{text-align:left;max-width:none}#score b{display:inline;font-size:1rem}
+  #moves{grid-template-columns:repeat(6,1fr);gap:.5rem}
+  .card{grid-column:span 2;min-height:5.4rem;padding:.35rem .2rem .45rem}
+  .card span{font-size:1.8rem}
+  .card.charge,.card:first-child{grid-column:1/-1;min-height:3.6rem;grid-auto-flow:column;justify-content:center;align-items:center;gap:.6rem}
+  .card:first-child em{margin:0}
+  .dials{grid-template-columns:1fr 1fr}
+  #about .wrap{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+  <div><h1>Can you beat the best strategy?</h1>
+  <p>A hand game for two, known as 运 (Yun) or Bor-Bor Zan. The computer plays the solved best odds, and it picks its move before you do.</p></div>
+  <p id="score"></p>
+</div></header>
+
+<main>
+<section id="arena" class="band" aria-label="Game"><div class="wrap">
+  <div class="player" id="you">
+    <svg viewBox="0 0 160 130" aria-hidden="true"><path d="M30 130c2-27 22-38 50-38s48 11 50 38z" fill="#8a5233"/><path d="M58 130c0-17 9-27 22-27s22 10 22 27z" fill="#f2c79c"/><circle cx="30" cy="56" r="17" fill="#8a5233"/><circle cx="130" cy="56" r="17" fill="#8a5233"/><circle cx="30" cy="56" r="9" fill="#f2c79c"/><circle cx="130" cy="56" r="9" fill="#f2c79c"/><circle cx="80" cy="54" r="46" fill="#a4643f"/><path d="M80 24c10-14 36-4 36 20 0 9-5 14-8 18 6 24-10 34-28 34S46 86 52 62c-3-4-8-9-8-18 0-24 26-34 36-20z" fill="#f2c79c"/><path d="M70 11q8-12 6 3 10-9 8 3z" fill="#6f3f26"/><g fill="#171c36"><circle cx="64" cy="48" r="5.5"/><circle cx="96" cy="48" r="5.5"/><circle cx="76" cy="64" r="1.9"/><circle cx="84" cy="64" r="1.9"/></g><g fill="#fff"><circle cx="66" cy="46" r="1.8"/><circle cx="98" cy="46" r="1.8"/></g><path class="mouth" d="M66 76q14 8 28 0" fill="none" stroke="#171c36" stroke-width="3.5" stroke-linecap="round"/></svg>
+    <h2>You: <span class="num"></span> energy</h2><div class="beads" aria-hidden="true"></div><p class="run"></p>
+  </div>
+  <div id="clash">
+    <div id="shown" aria-hidden="true"></div>
+    <p id="result"></p>
+    <p id="verdict"></p>
+    <p id="spoken" class="sr" aria-live="polite"></p>
+  </div>
+  <div class="player" id="com">
+    <svg viewBox="0 0 160 130" aria-hidden="true"><path d="M34 130v-14q0-20 20-20h52q20 0 20 20v14z" fill="#6d7fd0"/><rect x="62" y="108" width="36" height="22" rx="5" fill="#141f4d"/><circle cx="80" cy="119" r="5" fill="#ffd13b"/><rect x="69" y="84" width="22" height="15" fill="#5567ba"/><path d="M80 20V8" stroke="#aab6f2" stroke-width="4"/><circle cx="80" cy="7" r="6" fill="#ff6b52"/><rect x="18" y="42" width="13" height="27" rx="5" fill="#5567ba"/><rect x="129" y="42" width="13" height="27" rx="5" fill="#5567ba"/><rect x="28" y="18" width="104" height="72" rx="20" fill="#aab6f2"/><path d="M28 62v8q0 20 20 20h64q20 0 20-20v-8q0 17-20 17H48q-20 0-20-17z" fill="#8b99e2"/><rect x="40" y="31" width="80" height="44" rx="13" fill="#141f4d"/><g fill="#3fd0a8"><circle cx="63" cy="48" r="6"/><circle cx="97" cy="48" r="6"/></g><path class="mouth" d="M66 62q14 7 28 0" fill="none" stroke="#3fd0a8" stroke-width="3.5" stroke-linecap="round"/></svg>
+    <h2>Computer: <span class="num"></span> energy</h2><div class="beads" aria-hidden="true"></div><p class="run"></p>
+  </div>
+</div></section>
+
+<section class="band" aria-label="Your moves"><div class="wrap">
+  <div id="hand"><div id="moves" role="group" aria-label="Choose your move"></div></div>
+  <div id="bar">
+    <div id="meter"><span id="chance"></span><div aria-hidden="true"><i></i></div></div>
+    <div class="btns"><button class="btn" id="hint" type="button">Show the best odds</button><button class="btn" id="again" type="button">New game</button></div>
+  </div>
+</div></section>
+
+<section id="table" class="band"><div class="wrap">
+  <h2>Change the game</h2>
+  <p class="soft">Every setting has its own solved strategy, so the computer always plays the best odds. Pick what each player starts with to see how much a lead is worth.</p>
+  <div class="dials">
+    <label for="mine">Your energy<select id="mine"></select></label>
+    <label for="theirs">Computer’s energy<select id="theirs"></select></label>
+    <label for="cost">Cost of defending<select id="cost"><option value="0">Free</option><option value="1">1 energy</option><option value="2">2 energy</option><option value="3">3 energy</option></select></label>
+    <label for="limit">Defences in a row<select id="limit"><option value="none">No limit</option><option value="3">At most 3</option><option value="2">At most 2</option><option value="1">At most 1</option><option value="0">No defending at all</option></select></label>
+  </div>
+  <div class="btns" id="presets"></div>
+  <p id="start"></p>
+</div></section>
+
+<section id="about" class="band"><div class="wrap">
+  <div><h2>How to play</h2>
+    <ul>
+      <li>Both players move at the same moment, every round.</li>
+      <li><b>Charge</b> adds 1 energy. You can hold at most 10.</li>
+      <li><b>Attack</b> at level 1, 2 or 3 costs that much energy. The higher attack wins, and equal attacks cancel.</li>
+      <li><b>Defend</b> stops one level only. You can name only a level the other player can afford.</li>
+      <li>An attack that is not stopped wins the game.</li>
+      <li>If defending costs energy or is not allowed, some games would go round in circles for ever. The page calls those a draw, worth half a win.</li>
+    </ul></div>
+  <div><h2>This game so far</h2><ol id="log"></ol></div>
+  <div><h2>What “best” means</h2>
+    <p>The best strategy is a set of odds, not a fixed move. From an even start nobody can beat it on average, not even someone who knows the odds. You can still win single games, except from a start that the page calls a sure draw.</p>
+    <p>It does not try to exploit your habits. After every round the page tells you whether your move gave away any of your chances. The score counts a game you leave after the first round as lost.</p></div>
+  <div><h2>How it was solved</h2>
+    <p>The odds come from an exact solver, not from learning. For every rule here, even a perfect opponent could gain at most 0.0003 per game from an even start, where a win counts 1 and a loss −1.</p>
+    <p>With a lot of energy, the odds of winning follow a simple law. The <a href="https://rlsn.github.io/alphayun/">draft paper</a> explains it. It is not peer reviewed.</p></div>
+</div></section>
+</main>
+<footer class="band"><div class="wrap"><a href="https://rlsn.github.io/alphayun/">Paper (draft)</a><a href="https://github.com/sinmentis/AlphaYun">Code, and a solver for your own rules</a></div></footer>
+
+<script>
+{
+/*ENGINE*/
+const DATA = /*DATA*/;
+const $ = id => document.getElementById(id);
+const SIGN = {charge: '运', attack: '攻', defend: '防'}, WORD = {charge: 'Charge', attack: 'Attack', defend: 'Defend'};
+const PRESETS = [
+  ['Even start', 1, 1, 0, 'none'], ['A small lead', 2, 1, 0, 'none'], ['6 against 4', 6, 4, 0, 'none'],
+  ['6 against 4, defending costs 1', 6, 4, 1, 'none'], ['6 against 4, never defend twice in a row', 6, 4, 0, '1']];
+const KEY = 'yun-game-1', DRAW = 3;
+const tables = {};
+let setup = {mine: 1, theirs: 1, cost: 0, limit: 'none'}, score = {games: 0, won: 0, drawn: 0, best: 0};
+let rule, table, state, comMove, round, winner, lost, log, hints = false, locked = 0;
+
+try {  // storage can be blocked, and old entries can be wrong
+  const saved = JSON.parse(localStorage.getItem(KEY));
+  if (saved && whole(saved.setup.mine) && whole(saved.setup.theirs) && `${saved.setup.cost},${saved.setup.limit}` in DATA) setup = saved.setup;
+  if (saved && ['games', 'won', 'drawn', 'best'].every(k => Number.isFinite(saved.score[k]) && saved.score[k] >= 0)) score = saved.score;
+} catch {}
+function whole(x) { return Number.isInteger(x) && x >= 0 && x <= CAP; }
+function save() { try { localStorage.setItem(KEY, JSON.stringify({setup, score})); } catch {} }
+
+function load(key) {
+  if (!tables[key]) {
+    const text = atob(DATA[key]), view = new DataView(new ArrayBuffer(text.length));
+    for (let i = 0; i < text.length; i++) view.setUint8(i, text.charCodeAt(i));
+    tables[key] = Uint16Array.from({length: text.length / 2}, (_, i) => view.getUint16(2 * i, true));
+  }
+  return tables[key];
+}
+function draw() {  // every number below UNIT is equally likely: 2**32 - 1 is a multiple of UNIT
+  const x = new Uint32Array(1);
+  do crypto.getRandomValues(x); while (x[0] === 2 ** 32 - 1);
+  return x[0] % UNIT;
+}
+
+const name = m => m === 0 ? 'Charge' : `${WORD[kind(m)]} ${level(m)}`;
+const percent = p => p > 0 && p < .01 ? 'under 1%' : p < 1 && p > .99 ? 'over 99%' : `${Math.round(100 * p)}%`;
+const face = (m, extra = '') => `<div class="face ${kind(m)} ${extra}"><span>${SIGN[kind(m)]}</span><b>${name(m)}</b></div>`;
+
+function whyNot(m) {
+  const [own, other, run] = state;
+  if (kind(m) === 'attack') return `needs ${m} energy`;
+  if (rule.limit === 0) return 'not in this game';
+  if (rule.limit !== null && run >= rule.limit) return 'limit reached';
+  if (own < rule.cost) return `needs ${rule.cost} energy`;
+  return 'they can’t afford it';
+}
+function price(m) {
+  return m === 0 ? (state[0] === CAP ? 'already full' : '+1 energy') : kind(m) === 'attack' ? `costs ${m}` : rule.cost ? `costs ${rule.cost}` : 'free';
+}
+
+function newGame() {
+  rule = {cost: setup.cost, limit: setup.limit === 'none' ? null : +setup.limit};
+  table = load(`${setup.cost},${setup.limit}`);
+  state = [setup.mine, setup.theirs, 0, 0];
+  round = 1; winner = 0; lost = 0;  // winner: 1 you, 2 the computer, DRAW
+  log = [];
+  comMove = choose(rule, table, swap(state), draw);  // fixed before you choose
+  $('shown').innerHTML = '<div class="face back"><b>You</b></div><div class="face back"><b>Computer</b></div>';
+  $('result').textContent = 'Pick your move. The computer has picked its own.';
+  $('verdict').textContent = '';
+  $('spoken').textContent = '';
+  show();
+}
+
+function explain(mine, theirs, winner) {
+  const a = kind(mine), b = kind(theirs);
+  if (winner === 1) return b === 'charge' ? 'You win! It was charging.' : b === 'attack' ? 'You win! Your attack was higher.' : 'You win! It defended the wrong level.';
+  if (winner === DRAW) return 'A draw: from here, best play would go on for ever.';
+  if (winner === 2) return a === 'charge' ? 'You lose. It attacked while you charged.' : a === 'attack' ? 'You lose. Its attack was higher.' : 'You lose. You defended the wrong level.';
+  if (a === 'attack' && b === 'attack') return 'Equal attacks cancel.';
+  if (a === 'attack') return 'It stopped your attack.';
+  if (b === 'attack') return 'You stopped its attack!';
+  if (a === 'charge' && b === 'charge') return 'You both charged.';
+  if (a === 'defend' && b === 'defend') return 'You both defended.';
+  return a === 'charge' ? 'You charged safely.' : 'It charged while you defended.';
+}
+
+function move(mine) {
+  if (winner || !legal(rule, state, mine)) return;
+  const theirs = comMove, best = odds(rule, table, state);
+  const gave = Math.max(0, value(rule, table, state) - valueOf(rule, table, state, mine));
+  const next = play(rule, state, mine, theirs);
+  lost += gave;
+  log.unshift([round, `${name(mine)} against ${name(theirs).toLowerCase()}`]);
+  $('shown').innerHTML = face(mine, 'new') + face(theirs, 'new');
+  winner = next.winner || (isDraw(rule, table, next.state) ? DRAW : 0);
+  $('result').textContent = explain(mine, theirs, winner);
+  $('verdict').textContent = gave >= .0005 ? `That move gave away ${points(gave)} of your chances.`
+    : best[mine] > 0 ? 'Good move: on average it gives nothing away.' : 'On average that move gives nothing away.';
+  if (winner) {
+    count();
+    if (round > 1) $('verdict').textContent += lost >= .0005 ? ` Added up over the game: ${points(lost)}. The rest was luck.`
+      : ' Nor did your other moves. The rest was luck.';
+    if (winner === DRAW) state = next.state;
+  } else {
+    state = next.state; round++;
+    comMove = choose(rule, table, swap(state), draw);
+  }
+  $('spoken').textContent = `Round ${log[0][0]}. You: ${name(mine)}. Computer: ${name(theirs)}. ${$('result').textContent} ${$('verdict').textContent}`
+    + (winner ? '' : ` You have ${state[0]} energy, the computer has ${state[1]}.`);
+  show();
+  if (winner) $('again').focus({preventScroll: true});
+}
+function count() {
+  score.games++; score.won += winner === 1; score.drawn += winner === DRAW;
+  score.best += value(rule, table, [setup.mine, setup.theirs, 0, 0]);
+  save();
+}
+function leave() { if (!winner && round > 1) { winner = 2; count(); } }  // a game you leave counts as lost
+function outlook(from) {  // chances with best play on both sides
+  const draw = drawChance(rule, table, from);
+  return [value(rule, table, from) - draw / 2, draw];
+}
+function points(x) { const n = Math.round(100 * x); return n < 1 ? 'less than 1 percentage point' : `${n} percentage point${n === 1 ? '' : 's'}`; }
+
+function show() {
+  const p = value(rule, table, state), [win, draw] = outlook(state), best = odds(rule, table, state);
+  ['you', 'com'].forEach((id, i) => {
+    const box = $(id), energy = state[i];
+    box.querySelector('.num').textContent = energy;
+    box.querySelector('.beads').innerHTML = Array.from({length: CAP}, (_, k) => `<i class="${k < energy ? 'on' : ''}"></i>`).join('');
+    box.querySelector('.run').textContent = rule.limit ? `${state[2 + i]} of ${rule.limit} defences in a row` : '';
+    const mood = !winner || winner === DRAW ? 0 : winner === i + 1 ? 1 : -1, y = i ? 62 : 76;
+    box.querySelector('.mouth').setAttribute('d', `M66 ${y - 2 * mood}q14 ${mood < 0 ? -9 : mood ? 15 : 7} 28 0`);
+  });
+  $('moves').innerHTML = Array.from({length: MOVES}, (_, m) => {
+    const ok = legal(rule, state, m);
+    return `<button type="button" id="move${m}" class="card ${kind(m)}" ${ok && !winner ? '' : 'disabled'}><span aria-hidden="true">${SIGN[kind(m)]}</span><b>${name(m)}</b><small>${ok ? price(m) : whyNot(m)}</small><em>${percent(best[m])}</em></button>`;
+  }).join('');
+  $('hand').classList.toggle('hints', hints && !winner);
+  $('chance').textContent = winner ? ['', 'You won this game.', 'The computer won this game.', 'This game is a draw.'][winner]
+    : draw === 1 ? 'With best play from here, neither side can win.'
+    : `If you play the best odds too, you win from here: ${percent(win)}${draw >= .005 ? `, draw: ${percent(draw)}` : ''}`;
+  $('meter').querySelector('i').style.width = `${[100 * p, 100, 0, 50][winner]}%`;
+  $('hint').classList.toggle('on', hints);
+  $('hint').textContent = hints ? 'Hide the best odds' : 'Show the best odds';
+  $('again').classList.toggle('main', winner > 0);
+  $('again').textContent = winner ? 'Play again' : round > 1 ? 'Give up' : 'New game';
+  $('log').innerHTML = log.length ? log.map(([n, text]) => `<li><span>${n}</span><span>${text}</span></li>`).join('') : '<li>No rounds yet. Your move comes first in each line.</li>';
+  $('score').innerHTML = score.games ? `<b>You won ${score.won} of ${score.games}${score.drawn ? `, ${score.drawn} drawn` : ''}</b> Perfect play would score about ${score.best.toFixed(1)} on average${score.drawn ? ', with a draw as half' : ''}. <a href="#" id="reset">Reset</a>` : '';
+  for (const k of ['mine', 'theirs', 'cost', 'limit']) $(k).value = setup[k];
+  const [first, even] = outlook([setup.mine, setup.theirs, 0, 0]);
+  $('start').textContent = even === 1 ? 'This start is a sure draw: with best play, neither side can win. Give one side more energy, or make defending free.'
+    : `With this start and best play on both sides, you win ${percent(first)} of games${even >= .005 ? ` and ${percent(even)} are draws` : ''}.`;
+}
+
+for (const id of ['mine', 'theirs']) $(id).innerHTML = Array.from({length: CAP + 1}, (_, i) => `<option>${i}</option>`).join('');
+$('presets').innerHTML = PRESETS.map(([text], i) => `<button type="button" class="btn" data-i="${i}">${text}</button>`).join('');
+$('moves').addEventListener('click', e => {
+  const b = e.target.closest('.card');
+  if (!b || e.timeStamp < locked) return;
+  locked = e.timeStamp + 350;  // a double click is one move
+  const id = b.id;
+  move(+id.slice(4));
+  if (!winner) ($(id).disabled ? $('move0') : $(id)).focus({preventScroll: true});  // the cards were drawn anew
+});
+$('hint').addEventListener('click', () => { hints = !hints; show(); });
+$('again').addEventListener('click', () => { const again = winner; leave(); newGame(); if (again) $('move0').focus({preventScroll: true}); });
+for (const k of ['mine', 'theirs', 'cost', 'limit']) $(k).addEventListener('change', e => {
+  leave();
+  setup = {...setup, [k]: k === 'limit' ? e.target.value : +e.target.value};
+  save(); newGame();
+});
+$('presets').addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  const [, mine, theirs, cost, limit] = PRESETS[b.dataset.i];
+  leave();
+  setup = {mine, theirs, cost, limit};
+  save(); newGame();
+});
+$('score').addEventListener('click', e => {
+  if (e.target.id !== 'reset') return;
+  e.preventDefault();
+  score = {games: 0, won: 0, drawn: 0, best: 0};
+  save(); show();
+  $('again').focus({preventScroll: true});
+});
+document.addEventListener('keydown', e => { if (e.repeat && e.target.closest('button') && (e.key === 'Enter' || e.key === ' ')) e.preventDefault(); });
+newGame();
+}
+</script>
+</body>
+</html>
