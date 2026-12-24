@@ -92,7 +92,7 @@ The 0.037 used random starts and an environment that cuts games short, so the 36
 
 ## What the repair changed
 
-The work is on the branch `research/energy-share-law`. The first round is commit `33dbb48`, and the notice in the notebook is commit `a5ce594`. The second round came after them and made the rules general. The README has the full list.
+The work is on the branch `research/energy-share-law`. The first round is commit `33dbb48`, and the notice in the notebook is commit `a5ce594`. The second round came after them and made the rules general. [docs/details.md](../docs/details.md#changes-from-the-original-code) has the full list.
 
 *First round.*
 
@@ -108,7 +108,7 @@ The work is on the branch `research/energy-share-law`. The first round is commit
 - No default contains a limit on defences or a cap. `python src/main.py` plays without both. The rules `house` (cap 8, at most 4 defences in a row) and `report` (cap 5) are used only when named.
 - The solver gives an upper and a lower bound for the value of the chosen rule. If they do not meet, it says so. This happens for a few rules without a cap.
 - `src/model/limit.py` gives the limiting win probability at large energies for general costs and limits.
-- There are 167 tests.
+- There are 172 tests.
 
 The figures and `bot.ckpt` are unchanged. The text of the notebook below the notice is unchanged too.
 
