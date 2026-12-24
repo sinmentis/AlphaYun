@@ -4,17 +4,19 @@
 
 **Who reviewed it:** AI reviewers. Each finding below was recomputed or re-derived by a second AI reviewer, and only findings that were confirmed, or corrected, are listed. No human expert has checked this review.
 
+**Updated on 24 December 2026.** The author has settled the three questions that this review had left open: the limit on defences and the energy cap are parameters, and the notebook has a correction notice. M2 and the last sections were changed accordingly. The findings about the original work did not change.
+
 **Terms.** A state (s1,s2) gives both players' energy. A win counts 1, a loss -1 and endless play 0. A *best response* is the strategy that does best against one fixed opponent. The *exploitability* of a strategy is what a best response wins against it on average; at an equilibrium of a symmetric game it is 0. For an uneven starting state, the equilibrium value of that state is subtracted first. "Exact" means solved from the full rule table in floating point, not estimated from sampled games.
 
 ## Verdict
 
-**Reject in the present form.** The question is good and the coded game is well posed: it has 36 states and can be solved in about a second. But the central claim, an equilibrium with ε ≈ 0.04, does not hold. The published number is not exploitability. A best response wins 0.483 per game against the shipped bot from (1,1). The learning method also stalls away from equilibrium when all sampling noise is removed, and the playable game follows different rules from the trained one. The code has since been repaired. The notebook has not, and its main claims should be withdrawn.
+**Reject in the present form.** The question is good and the coded game is well posed: it has 36 states and can be solved in about a second. But the central claim, an equilibrium with ε ≈ 0.04, does not hold. The published number is not exploitability. A best response wins 0.483 per game against the shipped bot from (1,1). The learning method also stalls away from equilibrium when all sampling noise is removed, and the playable game follows different rules from the trained one. The code has since been repaired. The notebook keeps its old text, but a correction notice at its top now withdraws the main claims.
 
 ## Strengths
 
 - `Rule.step` (`env.py:43-83`) is a clean model. It treats both players alike in all 996 legal cases (state plus one action each).
 - The linear program for the mixture weights (`train.py:13-24`) is correct, and the bot never chooses an attack it cannot pay for.
-- Some qualitative findings survive. At (1,1), attack is the least used action at equilibrium (Charge 0.295, Attack 0.231, Defend 0.473). From (1,1), 86% of equilibrium play stays within [0,2]². The energy limit of 5 hardly matters: V(1,0) is 0.6237 with a limit of 5 and 0.6238 with 8.
+- Some qualitative findings survive. At (1,1), attack is the least used action at equilibrium (Charge 0.295, Attack 0.231, Defend 0.473). From (1,1), 86% of equilibrium play stays within [0,2]². The energy limit of 5 hardly matters: V(1,0) is 0.6237 with a limit of 5 and 0.6238 with 8 or with none.
 
 ## Fatal findings
 
@@ -46,6 +48,7 @@ The 0.037 used random starts and an environment that cuts games short, so the 36
 *Where:* `nb:15-29`; `env.py:36-41, 72-75`; `player.py:3, 14, 28, 43, 53`.
 *Evidence:* The text never says that an attack needs enough energy. Read literally, always playing Attack 3 is optimal and every state is worth 0. The playable game adds a limit on consecutive defences and has no energy cap; the bot was trained with neither feature. When the bot draws a fifth defence in a row, `game.py:39-47` silently plays Charge instead. In the game as shipped, a best-responding human wins 83% of games (+0.67 per game). Better training could not fix this: even an exact equilibrium of `env.py` loses 0.418 more there than equilibrium play would.
 *Fix:* State one rule set, and use one transition function for training, evaluation and play.
+*Status:* Done. One class, `Rule`, holds every number of the rules as a parameter, among them the limit on consecutive defences and the energy cap. Neither has a preferred value, and the default is none. Training, evaluation, play and the solver use the same transition function.
 
 **M3. Training and evaluation pursue different goals.**
 *Where:* `agent.py:50` (discount 0.9, never overridden at `train.py:84`); `train.py:27-37` (no discount).
@@ -87,23 +90,59 @@ The 0.037 used random starts and an environment that cuts games short, so the 36
 - **Command line and seeds.** `--step_size` only accepts whole numbers (`train.py:119`), seed 0 is ignored (`train.py:126`, `eval.py:28`), and random opponents are unseeded (`env.py:193`). *Fix:* use floats and one seeded generator.
 - **Small bugs.** Printing an action raises `TypeError` (`action.py:18-19`), an f-string prefix is missing (`game.py:27`), the logged return is discounted in the wrong order (`agent.py:82`), and the last trained strategy is never evaluated (`train.py:89`). *Fix:* as listed; all are repaired.
 
-## What the repair already changed
+## What the repair changed
 
-These changes are in the working tree and are **not committed** yet. The README has the full list.
+The work is on the branch `research/energy-share-law`. The first round is commit `33dbb48`, and the notice in the notebook is commit `a5ce594`. The second round came after them and made the rules general. The README has the full list.
+
+*First round.*
 
 - One `Rule` now decides legality and outcomes for solver, training and play. This fixes M1, M2 in the code, and the one-sided penalties.
 - `src/model/exact.py` computes values, best responses and exploitability. `train.py` uses the state-level double oracle by default. The old method remains as `--algo psro`, and its metric is now called `pop_regret`.
-- The game ships a new bot, `exact_def4.npz`, with computed exploitability below 1e-9 under the rules it plays.
-- The repeat rule is off by default. The command-line, seeding and path bugs are fixed. There are 77 tests.
-- The README withdraws the ε claim. The notebook, its figures and `bot.ckpt` are unchanged.
+- The game ships a new bot, `exact_def4.npz`, with computed exploitability below 1e-9 under the rule stored in its file. That rule is one example, called `house` in the code.
+- The repeat rule is off by default. The command-line, seeding and path bugs are fixed.
+- The README withdraws the ε claim.
 
-## What the author still has to decide
+*Second round.*
 
-**1. Is the limit on consecutive defences a rule of the game?** The old constant was 3, but the code allowed 4 (`player.py:3, 53`). The repair kept 4 and made it part of the state. The rules page linked in the notebook mentions no limit. The choice matters. At (1,1), a player whose opponent has just used all four defences is worth 0.296 instead of 0. A strategy that is perfect without the limit loses 0.178 with a limit of 4 and 0.248 with a limit of 3. A player with 0 energy facing 5 or more loses for certain under the limit of 4. The theorems in `PROOFS.md` assume no limit, so they do not describe the game as now shipped. *Recommendation:* ask people who play the game. Then keep 4, or solve again with another `--max_defence` value or none.
+- Everything in the rule is a parameter: the number of levels, all costs, the charge, the starting energy, the limit on consecutive defences (0, any number or none), the energy cap (any number or none), and whether a defence also stops lower attacks. The two players may differ.
+- No default contains a limit on defences or a cap. `python src/main.py` plays without both. The rules `house` (cap 8, at most 4 defences in a row) and `report` (cap 5) are used only when named.
+- The solver gives an upper and a lower bound for the value of the chosen rule. If they do not meet, it says so. This happens for a few rules without a cap.
+- `src/model/limit.py` gives the limiting win probability at large energies for general costs and limits.
+- There are 167 tests.
 
-**2. Is an energy cap of 8 acceptable in play?** The original had no cap in play and trained with 5. With the limit of 4 defences, the cap of 8 looks harmless. Raising it to 9 or 12 changes no value by more than 1e-14. The shipped bot also stays unexploitable from the start of a game capped at 12 if it reads higher energies as 8. From states with energy above 8 it can lose up to 0.22 (cap 12; 0.08 with cap 9). The run was repeated twice with the same script and gave the same numbers, but it has not been checked by a separate method. It does not settle play without any cap. *Recommendation:* keep 8 and state it as a rule. If you drop the defence limit, check the cap again: there, a bot solved for a cap of 5 loses 0.036 when the cap is 8.
+The figures and `bot.ckpt` are unchanged. The text of the notebook below the notice is unchanged too.
 
-**3. What happens to the notebook?** It still states the claims withdrawn under F1, F2 and M7, and the README still links to it. *Recommendation:* keep it as project history, add a dated correction notice at the top that points here, and do not rewrite it silently.
+## What the author has decided
+
+**1. The limit on consecutive defences is a parameter.** The old constant was 3, but the code allowed 4 (`player.py:3, 53`). The first round of the repair kept 4. Both numbers were picked for a specific case, so neither is part of the game now. The choice still matters for the value, but no number marks a change of behaviour. The table is for three levels, free defences and start energy 1.
+
+| Limit on defences in a row | V(1,0), no cap | V(2,1), no cap | Loss from (1,1) of a strategy solved without a limit |
+|---|---|---|---|
+| 1 | 0.7436 | 0.6552 | 0.633 |
+| 2 | 0.6976 | 0.5666 | 0.380 |
+| 3 | 0.6528 | 0.5281 | 0.248 |
+| 4 | 0.6417 | 0.5087 | 0.178 |
+| 6 | 0.6285 | 0.4943 | 0.119 |
+| 8 | 0.6251 | 0.4902 | 0.090 |
+| 12 | 0.6239 | 0.4887 | 0.064 |
+| none | 0.6238 | 0.4885 | 0 |
+
+In the last column the strategy charges when it wants to defend and may not. This column needs a finite game. Caps of 8, 12 and 16 give the same three digits. The limit is part of the theory as well. `COUNTER_LIMITS.md` gives the law for large energies with any limit, including none, for both players separately (Theorem L). A limit of K moves the law by at most 1/(K+1). The proof has been checked by AI only, and its frozen test did not end cleanly (`limit_test/RESULTS.md`).
+
+**2. The energy cap is a parameter.** The original had no cap in play and trained with 5. The first round of the repair used 8. The solver now also handles games without a cap. The law for large energies does not depend on the cap at all. For a single state, Theorem Cap in `COUNTER_LIMITS.md` bounds the effect of any cap, for rules that satisfy the conditions of Theorem L. The computed effect is small and falls quickly. The table gives the largest change of V over all states that the smaller cap allows, against a cap of 16, for the rule of the first table with start 0. A dash means below 1e-14.
+
+| Limit on defences in a row | cap 4 | 5 | 6 | 8 | 10 | 12 |
+|---|---|---|---|---|---|---|
+| 1 | – | – | – | – | – | – |
+| 2 | 5e-4 | – | – | – | – | – |
+| 3 | 2e-3 | 2e-4 | – | – | – | – |
+| 4 | 5e-3 | 7e-4 | 2e-4 | – | – | – |
+| 6 | 1e-2 | 4e-3 | 7e-4 | 2e-5 | 2e-7 | 2e-13 |
+| none | 1e-2 | 5e-3 | 2e-3 | 3e-4 | 6e-5 | 1e-5 |
+
+So a cap of 8 is harmless for a limit of 4, but not for every limit. This is why a cap should be chosen for the rule at hand, or left out.
+
+**3. The notebook stays as project history, with a correction notice.** The notice stands at the top of `best_strategy.ipynb`, has a date, withdraws the claims under F1 and F2 and the main ones under M7, and points to this review. The rest of the notebook was not rewritten.
 
 ## Prior solutions that must be cited
 
@@ -131,8 +170,8 @@ python -m pytest tests
 ```
 
 - The first command takes under a minute and rewrites `research/audit/reproduce_audit_results.json`. It covers F1 (except the noise share), F2, the 47 cases in M1, M3 and M4, and the exact values in M7.
-- The next two print the exploitability table in F1. They average over the two seats instead of subtracting the state's value, so the worst-state figure can differ slightly (0.3467 against 0.3473 at discount 0.9). The tests take about 30 seconds and include 3000 games of the best response against the old bot.
-- All four were rerun in a separate copy for this review. The JSON was byte-identical (numpy 1.26.4, scipy 1.12.0) and all 77 tests passed.
+- The next two print the exploitability table in F1. They average over the two seats instead of subtracting the state's value, so the worst-state figure can differ slightly (0.3467 against 0.3473 at discount 0.9). The tests take one to two and a half minutes and include 3000 games of the best response against the old bot.
+- All four were rerun in a separate copy for the first version of this review, when there were 77 tests. After the rules were made general, all four were rerun in a copy again. The JSON was byte-identical (numpy 1.26.4, scipy 1.12.0), the exploitability table was the same, and all 167 tests passed.
 - **Not yet reproducible from the repository.** These numbers have no script or stored output here. The scripts were in a temporary folder.
   - Strengths: the 86% of equilibrium play in [0,2]².
   - F1: the noise share of about 90%.
@@ -141,6 +180,15 @@ python -m pytest tests
   - M6: the reruns of the original training and the sources of the figures.
   - M7: the 300 random opponents, the 47%, the 48.5%, the 22% read off the figure, and the cycling result.
   - Minor findings: the 0.795 and 0.62 at (1,0).
-  - Decisions 1 and 2: the limit and cap comparisons. These values can be recomputed with `python -m src.model.exact` and its `--Smax` and `--max_defence` options.
+  - Decisions 1 and 2: the two tables. They were computed once with `src/model/exact.py`. The script is not stored, but each value V can be recomputed from the repository root:
+
+    ```
+    from src.model.env import Rule
+    from src.model.exact import solve
+    s = solve(Rule(max_defence=2))            # three levels, free defences, no cap, at most 2 defences in a row
+    s.value[s.rule.encode_state(1, 0, 0, 0)]  # V(1,0) = 0.6976; the last two numbers are the defences already used
+    ```
+
+    `Rule(8, 3, 0, max_defence=2)` is the same rule with a cap of 8 and start 0. On the command line, name every setting that is not the default, for example `--rule report --max_defence 2`.
 
   Three of these numbers were computed again from the rules for this revision, with a short script that is also not in the repository: 86.3% for [0,2]², 48.5% and 48.4% for the winner's last state, and 0.26 for the payoff error. *To do:* add one script to `research/audit/` that prints the whole list.

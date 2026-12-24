@@ -1,0 +1,2 @@
+log 201 {'states': 23462, 'games': 2708, 'cols': 39240, 'W1next': 2792, 'smallm': 151, 'atlimit1': 7796, 'atlimit2': 7533, 'K0': 401, 'dgec': 872, 'free': 1057, 'skip': 9034} {'margin': 1.0, 'Qlo': 0.25, 'Qhi': 1.0, 'err': 0.182, 'eps': 2.21e-06} f range 1.23e-13 1-4.95e-11
+sqrt 202 {'states': 27826, 'games': 4012, 'cols': 47356, 'W1next': 4547, 'smallm': 299, 'atlimit1': 8828, 'atlimit2': 7997, 'K0': 614, 'dgec': 1279, 'free': 1545, 'skip': 20318} {'margin': 0.75, 'Qlo': 0.25, 'Qhi': 1.0, 'err': 0.191, 'eps': 4.33e-07} f range 5.72e-07 1-3.85e-11

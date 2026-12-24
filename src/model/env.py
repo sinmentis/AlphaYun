@@ -1,11 +1,14 @@
 """
-Environment wrapper for agent training
+The rule of the game, and an environment wrapper for agent training
 rlsn 2024
 """
+from functools import cached_property
 import numpy as np
 import gymnasium as gym  ### pip install gymnasium
 from gymnasium import spaces
 from src.model.agent import Agent
+
+NEVER = 10 ** 9  # cost of an action that a player does not have
 
 
 class Rule(object):
@@ -14,30 +17,170 @@ class Rule(object):
     opponent energy, own defences in a row, opponent defences in a row). The solver, the
     training environment and the playable game all go through `transition`.
 
-    max_defence: how many defences in a row a player may play, None for no limit. With a
-    limit the two counters are part of the state, without one they stay at 0.
+    n_max_energy: the most energy a player can hold, None for no cap
+    level: number of attack levels, and of defences that go with them (default: 3, or as many as
+        there are attack costs)
+    init_energy: energy at the start
+    max_defence: how many defences in a row a player may play, None for no limit and 0 for no
+        defences at all. With a limit the counters are part of the state, else they stay at 0
+    attack_cost: one cost per level, default 1, 2, ..., level
+    defence_cost: one cost for all defences, or a list with one per level
+    charge: energy gained by charging
+    cover: whether a defence also stops the attacks below its level
+    player2: dict of the settings above in which player 2 differs from player 1
+
+    Costs are whole numbers; None in a list of costs means that the player lacks this action.
+    A player can only defend against a level that the opponent has the energy for. Everything
+    is seen from player 1; `mirror` is the same game seen from player 2.
     """
-    def __init__(self, n_max_energy=5, level=3, init_energy=1, max_defence=None) -> None:
-        self.n_max_energy = n_max_energy
-        self.level = level
+    PLAYER_KEYS = ["n_max_energy", "init_energy", "max_defence", "attack_cost", "defence_cost", "charge", "cover"]
+
+    def __init__(self, n_max_energy=None, level=None, init_energy=1, max_defence=None, attack_cost=None, defence_cost=0,
+                 charge=1, cover=False, player2=None) -> None:
+        def settings(level, attack_cost, defence_cost, **other):
+            level = 3 if level is None and attack_cost is None else level
+            attack = tuple(range(1, level + 1)) if attack_cost is None else tuple(attack_cost)
+            if level not in (None, len(attack)):
+                raise ValueError(f"level is {level}, but there are {len(attack)} attack costs")
+            return dict(other, attack_cost=attack,
+                        defence_cost=defence_cost if np.ndim(defence_cost) == 0 else tuple(defence_cost))
+
+        own = dict(level=level, attack_cost=attack_cost, defence_cost=defence_cost, n_max_energy=n_max_energy,
+                   init_energy=init_energy, max_defence=max_defence, charge=charge, cover=bool(cover))
+        other = dict(player2 or {})
+        if other.keys() - own.keys():
+            raise ValueError(f"unknown settings of player 2: {', '.join(sorted(other.keys() - own.keys()))}")
+        if "level" in other:  # a new number of levels comes with new costs, and the other way round
+            other.setdefault("attack_cost", None)
+        elif other.get("attack_cost") is not None:
+            other["level"] = None
+        self._setup(settings(**own), settings(**{**own, **other}))
+
+    def _setup(self, own, other):
+        self.players = own, other
+        self.level = max(len(own["attack_cost"]), len(other["attack_cost"]))
         self.n_max_actions = 1 + self.level * 2  # 1 yun + n attack + n defense
-        self.init_energy = init_energy
-        self.max_defence = max_defence
-        self.n_counter = 1 if max_defence is None else max_defence + 1
-        self.n_states = ((n_max_energy + 1) * self.n_counter) ** 2  # non-terminal states
+        for k in self.PLAYER_KEYS:  # the settings of player 1 are attributes of the rule
+            setattr(self, k, own[k])
+        self.symmetric = own == other
+        self.n_counter = 1 if self.max_defence is None else self.max_defence + 1
+        for p in self.players:
+            self._check(p)
+        # energy that each action takes, for both players: [yun, attacks, defences]
+        self.cost, self.cost2 = [np.array([-p["charge"], *self._costs(p["attack_cost"]),
+                                           *self._costs(p["defence_cost"])]) for p in self.players]
+        self.n_states = None  # non-terminal states; without a cap there are infinitely many
+        if None not in (self.n_max_energy, other["n_max_energy"]):
+            self.n_states = int(np.prod(self.shape))
+
+    def _costs(self, cost):
+        cost = [cost] * self.level if np.ndim(cost) == 0 else [*cost] + [None] * (self.level - len(cost))
+        return [NEVER if c is None else c for c in cost]
+
+    def _check(self, p):
+        def whole(x, least):
+            return isinstance(x, (int, np.integer)) and not isinstance(x, bool) and least <= x < NEVER
+
+        costs = [c for k in ("attack_cost", "defence_cost") for c in np.atleast_1d(np.array(p[k], object))]
+        if not p["attack_cost"] or not all(c is None or whole(c, 0) for c in costs):
+            raise ValueError("costs must be whole numbers from 0, with at least one attack level")
+        if np.ndim(p["defence_cost"]) and len(p["defence_cost"]) > self.level:
+            raise ValueError("there are more defences than attack levels")
+        if not whole(p["charge"], 0) or not whole(p["init_energy"], 0):
+            raise ValueError("charge and init_energy must be whole numbers from 0")
+        if not all(p[k] is None or whole(p[k], 0) for k in ("n_max_energy", "max_defence")):
+            raise ValueError("n_max_energy and max_defence must be whole numbers from 0, or None for no limit")
+        if p["n_max_energy"] is not None and p["init_energy"] > p["n_max_energy"]:
+            raise ValueError("init_energy is above the energy cap")
+
+    @cached_property
+    def mirror(self):
+        """the same game with the players exchanged"""
+        if self.symmetric:
+            return self
+        rule = Rule.__new__(Rule)
+        rule._setup(*self.players[::-1])
+        rule.mirror = self
+        return rule
+
+    def capped(self, cap, cap2=None):
+        """the same rule with energy caps that are at most these (but not below init_energy)"""
+        rule = Rule.__new__(Rule)
+        rule._setup(*[{**p, "n_max_energy": max(c, p["init_energy"]) if p["n_max_energy"] is None
+                       else min(max(c, p["init_energy"]), p["n_max_energy"])}
+                      for p, c in zip(self.players, (cap, cap if cap2 is None else cap2))])
+        return rule
+
+    def to_dict(self):
+        """the arguments of Rule that give this rule"""
+        own, other = self.players
+        data = dict(own)
+        if not self.symmetric:
+            data["player2"] = {k: other[k] for k in self.PLAYER_KEYS if other[k] != own[k]}
+        return data
+
+    def __eq__(self, other):
+        return isinstance(other, Rule) and self.players == other.players
+
+    def __hash__(self):
+        return hash(repr(self))
 
     def __repr__(self):
-        return f"Rule(n_max_energy={self.n_max_energy}, level={self.level}, " \
-               f"init_energy={self.init_energy}, max_defence={self.max_defence})"
+        level = len(self.attack_cost)
+        text = f"Rule(n_max_energy={self.n_max_energy}, level={level}, " \
+               f"init_energy={self.init_energy}, max_defence={self.max_defence}"
+        plain = Rule(level=level).to_dict()
+        for k, v in self.to_dict().items():
+            if k not in ("n_max_energy", "init_energy", "max_defence") and v != plain.get(k):
+                text += f", {k}={v}"
+        return text + ")"
+
+    def describe(self, names=("Player 1", "Player 2")):
+        """the rule in words, a list of lines"""
+        def cost(c):
+            return "-" if c == NEVER else "free" if c == 0 else str(c)
+
+        def limit(x):
+            return "no limit" if x is None else str(x)
+
+        lines = []
+        for i, (p, c) in enumerate(zip(self.players, (self.cost, self.cost2))):
+            who = "Both players" if self.symmetric else names[i]
+            attacks, defences = [" / ".join(map(cost, x)) for x in (c[1:self.level + 1], c[self.level + 1:])]
+            lines += [f"{who}: start with {p['init_energy']} energy, cap: {limit(p['n_max_energy'])}, "
+                      f"a charge gives {p['charge']}",
+                      f"  cost of attack level 1-{self.level}: {attacks}",
+                      f"  cost of defence level 1-{self.level}: {defences}",
+                      f"  defences in a row: {limit(p['max_defence'])}; a defence stops "
+                      + ("attacks up to its level" if p["cover"] else "only attacks of its own level")]
+            if self.symmetric:
+                break
+        return lines
+
+    @property
+    def start(self):
+        """the state at the start of the game"""
+        return self.init_energy, self.players[1]["init_energy"], 0, 0
+
+    @property
+    def shape(self):
+        """number of values of each part of the state"""
+        if None in (self.n_max_energy, self.players[1]["n_max_energy"]):
+            raise ValueError("a rule without an energy cap has infinitely many states, use capped()")
+        return (self.n_max_energy + 1, self.players[1]["n_max_energy"] + 1, self.n_counter,
+                1 if self.players[1]["max_defence"] is None else self.players[1]["max_defence"] + 1)
+
+    # The functions below work for numbers and for arrays of states and actions
 
     def encode_state(self, s1, s2, k1=0, k2=0):
-        n, k = self.n_max_energy + 1, self.n_counter
-        return ((s1 * n + s2) * k + k1) * k + k2
+        _, n2, c1, c2 = self.shape
+        return ((s1 * n2 + s2) * c1 + k1) * c2 + k2
 
     def decode_state(self, observation):
-        n, k = self.n_max_energy + 1, self.n_counter
-        energy, counter = divmod(int(observation), k * k)
-        return (*divmod(energy, n), *divmod(counter, k))
+        _, n2, c1, c2 = self.shape
+        rest, k2 = divmod(observation, c2)
+        rest, k1 = divmod(rest, c1)
+        return (*divmod(rest, n2), k1, k2)
 
     def decode_action(self, action_id):
         if action_id is None:
@@ -58,18 +201,43 @@ class Rule(object):
             return defense + self.level
 
     def available_actions(self, s1, s2, k1=0):
-        A = np.zeros(self.n_max_actions)
-        A[0] = 1
-        A[1:min(self.level, s1) + 1] = 1
-        if self.max_defence is None or k1 < self.max_defence:
-            A[self.level + 1:min(self.level, s2) + self.level + 1] = 1
+        """which actions player 1 may choose; the last axis is the action"""
+        s1, s2, k1 = [np.asarray(x)[..., None] for x in (s1, s2, k1)]
+        A = s1 >= self.cost
+        defence = s2 >= self.cost2[1:self.level + 1]
+        if self.max_defence is not None:
+            defence = defence & (k1 < self.max_defence)
+        A[..., self.level + 1:] &= defence
         return A
 
     def next_counter(self, k, action):
         """defences in a row after playing action"""
-        if self.max_defence is None or action <= self.level:
-            return 0
-        return min(k + 1, self.max_defence)
+        return k * 0 if self.max_defence is None else (k + 1) * (action > self.level)
+
+    @cached_property
+    def result(self):
+        """what two actions lead to [own, opponent]: 0 continue, 1 opponent wins, 2 agent wins"""
+        level = np.arange(1, self.level + 1)
+        table = np.zeros((self.n_max_actions, self.n_max_actions), int)
+        A, D = slice(1, self.level + 1), slice(self.level + 1, None)
+        higher = level[:, None] - level
+        table[A, A] = np.where(higher > 0, 2, np.where(higher < 0, 1, 0))
+        table[A, 0], table[0, A] = 2, 1
+        stops, stops2 = [higher >= 0 if p["cover"] else higher == 0 for p in self.players]  # [defence, attack]
+        table[A, D] = np.where(stops2.T, 0, 2)
+        table[D, A] = np.where(stops, 0, 1)
+        return table
+
+    def legal_transition(self, state, action1, action2):
+        """`transition` for actions that are known to be legal"""
+        s1, s2, k1, k2 = state
+        t1, t2 = s1 - self.cost[action1], s2 - self.cost2[action2]
+        if self.n_max_energy is not None:
+            t1 = np.minimum(t1, self.n_max_energy)
+        if self.mirror.n_max_energy is not None:
+            t2 = np.minimum(t2, self.mirror.n_max_energy)
+        return (t1, t2, self.next_counter(k1, action1), self.mirror.next_counter(k2, action2)), \
+            self.result[action1, action2]
 
     def transition(self, state, agent_action: int, opponent_action: int):
         """
@@ -81,26 +249,12 @@ class Rule(object):
         illegally the round is void and the state does not change.
         """
         s1, s2, k1, k2 = state
-        legal1 = self.available_actions(s1, s2, k1)[agent_action] > 0
-        legal2 = self.available_actions(s2, s1, k2)[opponent_action] > 0
+        legal1 = self.available_actions(s1, s2, k1)[agent_action]
+        legal2 = self.mirror.available_actions(s2, s1, k2)[opponent_action]
         if not legal1 or not legal2:
             return tuple(state), 0 if legal1 == legal2 else (2 if legal1 else 1)
-
-        y1, a1, d1 = self.decode_action(agent_action)
-        y2, a2, d2 = self.decode_action(opponent_action)
-        next_state = (min(s1 + y1 - a1, self.n_max_energy),
-                      min(s2 + y2 - a2, self.n_max_energy),
-                      self.next_counter(k1, agent_action),
-                      self.next_counter(k2, opponent_action))
-
-        # handle result
-        game_next_state = 0
-        if a1 and a1 > a2 and a1 != d2:  # agent win
-            game_next_state = 2
-        elif a2 and a2 > a1 and a2 != d1:  # agent loss
-            game_next_state = 1
-
-        return next_state, game_next_state
+        state, result = self.legal_transition(state, agent_action, opponent_action)
+        return tuple(int(x) for x in state), int(result)
 
     def step(self, agent_state: int,
              opponent_state: int,
@@ -125,9 +279,12 @@ class YunEnv(gym.Env):
         truncate_revisits: end the episode with reward 0 when a state comes back. This is a
         different game from the one being played (it hides most of what a best response can
         win), so it is only used to reproduce the historical PSRO baseline.
+
+        The agent is player 1 of the rule; use rule.mirror to train player 2. The opponent acts
+        on the states of rule.mirror, which for a symmetric rule is the same thing.
         """
-        if rule is None:
-            rule = Rule()
+        if rule is None or rule.n_states is None:
+            raise ValueError("the environment needs a rule with energy caps, for example Rule(5)")
         self.rule = rule  # The rule or anything informative of the game
         self.opponent = None
         self.train = False
@@ -135,11 +292,11 @@ class YunEnv(gym.Env):
         # Observation is a Cartesian space of the agent's and the opponent's energy (and
         # defence counters if the rule limits them), as well as the current game state
         # (ongoing 0/lose 1/win 2)
-        self.N = rule.n_max_energy + 1
+        self.N, self.N2, *counters = rule.shape
         self.win_state_id = rule.n_states + 1
         self.loss_state_id = rule.n_states
         self.n_ternimal = 2
-        self.observation_space = spaces.MultiDiscrete([self.N, self.N, rule.n_counter, rule.n_counter, 3])
+        self.observation_space = spaces.MultiDiscrete([self.N, self.N2, *counters, 3])
         self.observation_space.n = rule.n_states + 2
 
         # Action space is the maximum number of actions possible
@@ -152,19 +309,12 @@ class YunEnv(gym.Env):
         self.truncate_revisits = truncate_revisits
         self.action_matrix = np.array([self.available_actions(s) for s in range(self.observation_space.n)])
 
-    @staticmethod
-    def convert_obs(S1, S2, rule, K1=0, K2=0):
-        return rule.encode_state(min(S1, rule.n_max_energy), min(S2, rule.n_max_energy), K1, K2)
-
-    @staticmethod
-    def convert_states(observation, rule):
-        return rule.decode_state(observation)
-
-    def available_actions(self, observation):
-        if observation < self.rule.n_states:
-            return self.rule.available_actions(*YunEnv.convert_states(observation, self.rule)[:3])
+    def available_actions(self, observation, rule=None):
+        rule = self.rule if rule is None else rule
+        if observation < rule.n_states:
+            return rule.available_actions(*rule.decode_state(observation)[:3])
         else:
-            return np.ones(self.action_space.n)
+            return np.ones(self.action_space.n, bool)
 
     def _get_obs(self):
         # agent's observation as a int
@@ -178,7 +328,7 @@ class YunEnv(gym.Env):
     def _oppo_obs(self):
         # opponent's observation as a int
         if self._game_state == 0:
-            return self.rule.encode_state(self._opponent_state, self._agent_state, self._opponent_defence, self._agent_defence)
+            return self.rule.mirror.encode_state(self._opponent_state, self._agent_state, self._opponent_defence, self._agent_defence)
         elif self._game_state == 1:
             return self.win_state_id
         else:
@@ -208,10 +358,9 @@ class YunEnv(gym.Env):
         # initialize players' energy
         if self.train:
             self._agent_state = int(self.np_random.integers(0, self.N))
-            self._opponent_state = int(self.np_random.integers(0, self.N))
+            self._opponent_state = int(self.np_random.integers(0, self.N2))
         else:
-            self._agent_state = self.rule.init_energy
-            self._opponent_state = self.rule.init_energy
+            self._agent_state, self._opponent_state, *_ = self.rule.start
 
         self._agent_defence = 0
         self._opponent_defence = 0
@@ -231,7 +380,7 @@ class YunEnv(gym.Env):
 
     def step(self, action):
         self._agent_action = action
-        Amask = self.available_actions(self._oppo_obs())
+        Amask = self.available_actions(self._oppo_obs(), self.rule.mirror)
         if self.opponent is not None:
             self._opponent_action = self.opponent.step(self._oppo_obs(), Amask=Amask, rng=self.np_random)
         else:

@@ -2,5 +2,6 @@
 law_test/states/
 *.dylib
 *.so
+universality/two_rep
 __pycache__/
 !*.log

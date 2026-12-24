@@ -1,0 +1,8 @@
+correct strategy: 0 of 300 states violate
+weak attack rate delta_2 below the limit: 207 of 300 states violate
+weak attack rate ignores the run: 211 of 300 states violate
+no corrector for player 1: 70 of 300 states violate
+no corrector for player 2: 204 of 300 states violate
+no weak attack: 221 of 300 states violate
+constant penalty (k=0): 224 of 300 states violate
+penalty of the wrong sign: 300 of 300 states violate

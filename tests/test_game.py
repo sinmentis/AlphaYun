@@ -8,12 +8,29 @@ import pytest
 from src.game.action import ActionType, BaseAction
 from src.game.game import Game
 from src.game.player import Player
-from src.model.exact import best_response
+from src.model.checkpoint import save_solution
+from src.model.env import Rule
+from src.model.exact import best_response, solve
+from rules import random_rule
 
 
 def make_game(root, bot="exact_def4.npz", bot_first=False, seed=0):
+    """bot is the name of a shipped model or a complete path"""
     players = [Player("HUMAN"), Player("COM", is_bot=True)]
     return Game(players[::-1] if bot_first else players, root / "src/model/ckpts" / bot, np.random.default_rng(seed))
+
+
+def solved_game(root, tmp_path, rule, **options):
+    file = tmp_path / "bot.npz"
+    save_solution(file, rule, solve(rule, strict=False, **({"max_states": 300} if rule.n_states is None else {})))
+    return make_game(root, file, **options)
+
+
+# no energy cap, for both or for one player; levels, costs, limits and starts that differ
+OTHER_RULES = [Rule(None, 3, 1), Rule(None, 1, 0, 2, charge=2),
+               Rule(4, init_energy=0, max_defence=1, attack_cost=(1, 3), defence_cost=(0, 1), cover=True,
+                    player2=dict(n_max_energy=5, init_energy=1, max_defence=None, attack_cost=(1, 2, 2), charge=2)),
+               Rule(3, 2, 1, player2=dict(n_max_energy=None, max_defence=0))]
 
 
 def to_action(game, player, action_id):
@@ -39,15 +56,13 @@ def human_input(game, player, choose):
     return answer
 
 
-@pytest.mark.parametrize("bot", ["exact_def4.npz", "bot.ckpt"])
-def test_game_agrees_with_rule(root, bot, capsys):
-    """Game against Rule over all states and all legal joint actions"""
-    game = make_game(root, bot)
+def check_against_rule(game, states):
+    """Game against Rule over these states and all legal joint actions; returns the number of cases"""
     rule, (p1, p2) = game.rule, game.player_list
     n = unequal = 0
-    for state in map(rule.decode_state, range(rule.n_states)):
+    for state in states:
         for a in np.flatnonzero(rule.available_actions(state[0], state[1], state[2])):
-            for b in np.flatnonzero(rule.available_actions(state[1], state[0], state[3])):
+            for b in np.flatnonzero(rule.mirror.available_actions(state[1], state[0], state[3])):
                 game.init_game()
                 p1.num_yun, p2.num_yun, p1.num_defense, p2.num_defense = state
                 p1.add_action(to_action(game, p1, a))
@@ -61,28 +76,77 @@ def test_game_agrees_with_rule(root, bot, capsys):
                     unequal += 1
                     assert (p1.dead, p2.dead) == (a < b, a > b)  # by level, not by seat
                 n += 1
-        capsys.readouterr()
+    return n, unequal
+
+
+@pytest.mark.parametrize("bot", ["exact_def4.npz", "bot.ckpt"])
+def test_game_agrees_with_rule(root, bot, capsys):
+    game = make_game(root, bot)
+    cases = check_against_rule(game, map(game.rule.decode_state, range(game.rule.n_states)))
     if bot == "bot.ckpt":
-        assert (n, unequal) == (996, 94)
+        assert cases == (996, 94)
 
 
-def test_menu_shows_exactly_the_legal_actions(root):
-    game = make_game(root)
-    rule, (p1, p2) = game.rule, game.player_list
-    for s in range(rule.n_states):
-        p1.num_yun, p2.num_yun, p1.num_defense, p2.num_defense = rule.decode_state(s)
+@pytest.mark.parametrize("rule", OTHER_RULES + [random_rule(seed) for seed in range(6)], ids=str)
+def test_games_by_other_rules(root, rule, tmp_path, monkeypatch, capsys):
+    """from both seats: the round, the menu, the bot, and complete games against random play"""
+    rng = np.random.default_rng(3)
+    for bot_first in (False, True):
+        game = solved_game(root, tmp_path, rule, bot_first=bot_first)
+        assert game.rule == rule
+        small = rule.capped(6, 6)
+        states = [small.decode_state(s) for s in rng.integers(0, small.n_states, 25)]
+        check_against_rule(game, states)
+        check_menus(game, states)
+        human = game.player_list[bot_first]
+        monkeypatch.setattr(builtins, "input", human_input(game, human, lambda state: rng.choice(
+            np.flatnonzero(game.get_rule(human).available_actions(*state[:3])))))
+        for _ in range(5):
+            game.init_game()
+            assert game.get_state(game.player_list[0]) == rule.start
+            for _ in range(200):  # some rules allow endless play
+                if not game.game_stopped:
+                    game.run_once()
+            assert sum(p.dead for p in game.player_list) == game.game_stopped
+
+
+def check_menus(game, states):
+    for state in states:
+        p1, p2 = game.player_list
+        p1.num_yun, p2.num_yun, p1.num_defense, p2.num_defense = state
         for p in (p1, p2):
             menu = {game._encode_action(kind, level) for kind in game.get_available_action_list(p)
                     for level in game.get_available_action_level(p, kind)}
             s1, s2, k1, _ = game.get_state(p)
-            assert menu == set(np.flatnonzero(rule.available_actions(s1, s2, k1)))
+            assert menu == set(np.flatnonzero(game.get_rule(p).available_actions(s1, s2, k1)))
 
 
-def test_four_defences_in_a_row_are_allowed(root, capsys):
+def test_menu_shows_exactly_the_legal_actions(root):
+    game = make_game(root)
+    check_menus(game, map(game.rule.decode_state, range(game.rule.n_states)))
+
+
+def test_costs_and_limits_are_shown(root, tmp_path, monkeypatch, capsys):
+    """the rule at the start of the game and the costs in the menu, for each player his own"""
+    game = solved_game(root, tmp_path, OTHER_RULES[2], bot_first=True)
+    human = game.player_list[1]
+    monkeypatch.setattr(builtins, "input", lambda prompt: "0")
+    game.player_list[0].num_yun, human.num_yun = 3, 2
+    game.run_once()
+    out = capsys.readouterr().out
+    assert "energy 3/4\tdefences in a row 0/1" in out and "energy 2/5" in out
+    assert "+2 energy" in out and "level 1: 1, level 2: 2, level 3: 2" in out and "level 1: free" in out
+    game.game_stopped = True
+    game.run()
+    out = capsys.readouterr().out
+    assert "[0]COM" in out and "[1]HUMAN" in out and "1 / 3" in out and "1 / 2 / 2" in out
+
+
+def test_as_many_defences_in_a_row_as_the_rule_allows(root, capsys):
     game = make_game(root)
     p1, p2 = game.player_list
     p1.num_yun = p2.num_yun = 1
-    for i in range(4):
+    for i in range(game.rule.max_defence):
         assert ActionType.DEFENCE in game.get_available_action_list(p1)
         p1.add_action(to_action(game, p1, 4))
         p2.add_action(to_action(game, p2, 0))
@@ -143,7 +207,7 @@ def test_bot_never_plays_an_illegal_action(root):
     """even if its model file gives weight to illegal actions"""
     game = make_game(root)
     rule, com = game.rule, game.player_list[1]
-    game.bot.Q = np.ones_like(game.bot.Q)
+    game.strategies[1].policy = np.ones_like(game.strategies[1].policy)
     for state in map(rule.decode_state, range(0, rule.n_states, 7)):
         com.num_yun, game.player_list[0].num_yun, com.num_defense, game.player_list[0].num_defense = state
         legal = rule.available_actions(*state[:3])
@@ -169,11 +233,10 @@ def test_str_and_repr(root):
 
 
 @pytest.mark.parametrize("cwd", [".", "src", "/"])
-@pytest.mark.parametrize("extra", [[], ["--bot", "src/model/ckpts/bot.ckpt"]])
-def test_main_script(root, cwd, extra):
+@pytest.mark.parametrize("extra", [[], ["--rule", "house"], ["--bot", "src/model/ckpts/bot.ckpt"]])
+def test_main_script(root, cwd, extra, tmp_path):
     """complete games of the real program; a human who only charges is attacked sooner or later"""
-    if extra:
-        extra = ["--bot", str(root / extra[1])]
+    extra = ["--bot", str(root / extra[1])] if extra[:1] == ["--bot"] else [*extra, "--cache", str(tmp_path)]
     text = "x\n9\n" + "0\n" * 500  # two invalid answers first
     for seed in range(2):
         run = subprocess.run([sys.executable, str(root / "src/main.py"), "--seed", str(seed), *extra], input=text,
@@ -183,6 +246,6 @@ def test_main_script(root, cwd, extra):
         assert "Game over - [1]: COM win!" in run.stdout
 
 
-def test_main_script_ends_quietly_without_input(root):
-    run = subprocess.run([sys.executable, "src/main.py"], input="", capture_output=True, text=True, cwd=root)
+def test_main_script_ends_quietly_without_input(root, tmp_path):
+    run = subprocess.run([sys.executable, "src/main.py", "--cache", str(tmp_path)], input="", capture_output=True, text=True, cwd=root)
     assert run.returncode == 0 and "Game stopped" in run.stdout and not run.stderr

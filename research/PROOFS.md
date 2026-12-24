@@ -1,6 +1,6 @@
 # Proofs
 
-This file proves four statements about charge/attack/counter games.
+This file proves four statements about charge/attack/counter games. There is no limit on consecutive counters here, except in Proposition 3′, which allows any. `COUNTER_LIMITS.md` proves the general law for any limits, of which Theorem 2 is the special case without one.
 
 | Label | Statement | Status here |
 |---|---|---|
@@ -112,15 +112,20 @@ $\lfloor n/c_1\rfloor$ falls by exactly 1 and $\lfloor m/e_2\rfloor$ by at least
 energy decides. Take $c_1=2$, $c_2=3$, weak attacks of cost 1 and counters of cost 3. All of $(1,0)$, $(0,1)$ and $(1,1)$ have both
 floors equal to 0. Their values are 1 (the weak attack wins at once), 0 (its mirror image) and $\kappa$ (Proposition 8). If the two players have the same costs, the tie can be resolved.
 
-**Proposition 3′.** Let both players have the same attack costs $1\le a(1)\le\dots\le a(L)=c$, let every counter cost at least $c$ for
-both, let Charge give 1, and let any cap be at least $c$. Then player 1 wins with probability 1 whenever $n>m$.
+**Proposition 3′.** Let both players have the same attack costs $1\le a(1)\le\dots\le a(L)=c$, let Charge give 1, and let any cap be at
+least $c$. Each player may have any limit on counters in a row, or none. Let every counter that player 2 may use cost at least as much as
+the attack it stops. (If he may use no counter at all, this holds.) Then player 1 wins with probability 1 whenever $n>m$.
 
 *Proof.* If $n\ge a(1)$, player 1 plays the strongest attack he can afford, $A_j$. Any stronger attack costs more than $n>m$, so
-player 2 cannot play it. He survives only with $A_j$, at cost $a(j)$, or with $D_j$, at cost at least $c\ge a(j)$. So the lead $n-m$ does not
+player 2 cannot play it. He survives only with $A_j$, at cost $a(j)$, or with $D_j$, if he may use it, at cost at least $a(j)$. So the lead $n-m$ does not
 shrink, and $m$ falls by at least 1. If $n<a(1)$, player 1 charges. Player 2, with $m<n<a(1)$, can neither attack nor counter,
 so he charges as well and the lead is kept. This continues until $n=a(1)>m$. At that moment player 1 attacks, and player 2 can pay for
 no answer, so a phase of charging always ends with a win of player 1. Suppose the game never ended. Then there would be no charging phase, so every round would be an
-attacking round, and $m$ would fall by at least 1 in each. This is impossible. $\square$
+attacking round, and $m$ would fall by at least 1 in each. This is impossible. Player 1 never counters, so the cost of his own counters and his
+own limit do not matter. A limit for player 2 only takes replies away from him. $\square$
+
+*Added later.* The first version had no limits and asked that every counter of both players cost at least $c$. An AI referee checked the
+extension to limits. The weaker condition on the costs came after that and has been checked by computer only (Section 9).
 
 ---
 
@@ -581,6 +586,7 @@ These checks look for errors in the proofs. They are not part of them. The scrip
 | Theorem 1: every action, every state with $s\le160$, $L=2,3,4,5,7$, 40 digits | `check_c1.py 160` | no violation in 54,685 states with $f>0$ |
 | Theorem 3(a): solved games with cap 9, random costs | `solve.py win 1 6`, `solve.py win 5 20` | value exactly 1 or 0 at every state covered |
 | Proposition 3′: six cost lists, caps 8 and 9 | `solve.py equal` | value 1 for $n>m$, and $\frac12$ for $n=m$ |
+| Proposition 3′ with limits: 150 random rules, 1 to 3 levels, limits 0 to 3 or none for each player, player 2's counters at least as dear as the attacks they stop, or forbidden (88 rules have a counter cheaper than $c$) | `check_prop3.py` | value 1 up to rounding at all 17,121 states with $n>m$, all runs |
 | Theorems 4 and 6, Lemma 5: $(L,S)=(2,2),(2,3),(3,3),(2,5),(3,5)$ | `solve.py c5` | iteration from three starts agrees to $5\cdot10^{-11}$; all monotone steps are strictly positive; the non-terminating part of the optimal chain has spectral radius below 0.77 |
 | Proposition 8: weak attacks of cost 1, settings $(3,1,3,1)$, $(2,1,2,1)$, $(4,3,4,3)$, $(2,3,4,1)$, $(5,2,3,1)$, $(4,3,3,1)$, $(2,1,2,4)$, caps 60, 120, 240, iteration from 0 and from 1 | `nonunique.py "[60,120,240]" "[(3,1,3,1),...]"` | two different solutions each time, with values 0 and 1 at $(0,0)$ and $(1,1)$. For $(3,1,3,1)$ and $n+m$ within 1 of the cap they differ by up to 0.034, 0.017 and 0.0084. Over all seven settings the difference at cap 240 is between 0.006 and 0.024. With the two states set to $\frac12$, both starts agree to $10^{-13}$. For $(3,3,3,3)$, outside Theorem 2, the two solutions differ by 1 near the cap |
 | Smaller constants: $\psi(s)=K(2+\log s)$, all states with $s\le1500$, double precision, $K/C^2$ tried on a grid from 0.05 upwards. Settings $(3,1,3,1)$, $(2,3,4,1)$, $(5,2,3,1)$, $(4,0,5,2)$, $(2,1,2,4)$, $(1,0,1,0)$, $(4,1,3,1)$, $(6,5,2,1)$, $(3,3,5,2)$, $(6,0,1,1)$ | `smallK.py "[(3,1,3,1),...]"` | the inequalities hold with $K/C^2=0.4,\,0.15,\,0.2,\,0.4,\,0.1,\,1,\,0.3,\,0.1,\,0.15,\,0.1$ in this order. For $(3,1,3,1)$, $K=3.6$ works and the resulting error bound at $s=240$ is 0.056. Nothing is claimed for $s>1500$ |
@@ -601,5 +607,5 @@ A limit of the C2 checks: they sample states and do not exhaust them. A limit of
 3. **Fixed points and exactly optimal play with costly defence.** Uniqueness and certain termination are false in general (Proposition 8). Open: whether the value at the states of Proposition 8 determines the solution,
    for which costs uniqueness does hold, whether every strategy that is stage-optimal for the *value* is optimal, and how likely a draw is at large stocks when both players use exactly optimal strategies.
 4. **One attack level with $d>0$**, and counters that also stop weaker attacks. Theorem 2 does not cover them. They are treated in `MECHANISM.md`, Section 7 (Theorem LK, Corollary N).
-5. **Limits on consecutive counters**, as in the playable version of the game. No theorem here covers them. See `MECHANISM.md`, Section 8, for a certain-loss result and a conjectured law.
+5. **Limits on consecutive counters.** No theorem here covers them. They are treated in `COUNTER_LIMITS.md`: Theorem L gives the law for any limit, any whole-number costs and any caps (proved, checked by AI only).
 6. **Winner-takes-all with equal floors and unequal costs.** Theorem 3(b) leaves these states open.

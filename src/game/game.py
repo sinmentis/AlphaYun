@@ -1,27 +1,29 @@
 from src.game.action import *
 from src.game.player import Player
 from src.model.agent import Agent
-from src.model.checkpoint import load_model
-from src.model.env import YunEnv
+from src.model.checkpoint import Strategy, load_model
 
 
 class Game:
     """
     Two players at one table. What is allowed and what a round leads to is decided by the
     Rule that comes with the bot's model file, so the bot always plays the game it was made for.
+    The first player in the list is player 1 of the rule; this matters if the rule is not symmetric.
     """
     def __init__(self, player_list: list[Player], bot_model_file="bot.npy", rng=None):
         if len(player_list) != 2:
             raise ValueError("The rule is defined for two players")
         self.player_list = player_list
         self.rule, model = load_model(bot_model_file)
-        self.bot = Agent(model["nash"], mode="prob", rng=rng)
+        self.strategies = [Strategy(self.rule, model, seat) for seat in range(2)]
+        self.rng = rng
         self.init_game()
 
     def init_game(self):
         self.num_round = 0
         self.game_stopped = False
-        [player.init_player(index, self.rule.init_energy) for index, player in enumerate(self.player_list)]
+        [player.init_player(index, energy) for index, (player, energy) in
+         enumerate(zip(self.player_list, self.rule.start))]
 
     def print_player_name(self):
         print("ID\tName")
@@ -33,6 +35,10 @@ class Game:
                 return player
         raise Exception(f"{id} player can't be found")
 
+    def get_rule(self, player: Player):
+        """the rule as this player sees it"""
+        return self.rule if player.id == 0 else self.rule.mirror
+
     def get_opponent(self, player: Player):
         return self.player_list[1 - player.id]
 
@@ -42,7 +48,7 @@ class Game:
 
     def get_available_action_level(self, player: Player, action_type: ActionType) -> list[int]:
         s1, s2, k1, _ = self.get_state(player)
-        legal = self.rule.available_actions(s1, s2, k1)
+        legal = self.get_rule(player).available_actions(s1, s2, k1)
         if action_type == ActionType.YUN:
             return [1]
         return [level for level in range(1, self.rule.level + 1) if legal[self._encode_action(action_type, level)]]
@@ -57,9 +63,12 @@ class Game:
 
     def print_state(self):
         for player in self.player_list:
-            line = f"{player}\tenergy {player.num_yun}/{self.rule.n_max_energy}"
-            if self.rule.max_defence is not None:
-                line += f"\tdefences in a row {player.num_defense}/{self.rule.max_defence}"
+            rule = self.get_rule(player)
+            line = f"{player}\tenergy {player.num_yun}"
+            if rule.n_max_energy is not None:
+                line += f"/{rule.n_max_energy}"
+            if rule.max_defence is not None:
+                line += f"\tdefences in a row {player.num_defense}/{rule.max_defence}"
             print(line)
 
     def _request_user_action(self, player: Player, action: BaseAction | None = None):
@@ -70,10 +79,10 @@ class Game:
         player.add_action(action)
 
     def _handle_com_player_action(self, player: Player):
-        s1, s2, k1, k2 = self.get_state(player)
-        observation = YunEnv.convert_obs(s1, s2, self.rule, k1, k2)
-        Amask = self.rule.available_actions(s1, s2, k1)
-        yun, atk, defs = self.rule.decode_action(self.bot.step(observation, Amask=Amask))
+        state = self.get_state(player)
+        Amask = self.get_rule(player).available_actions(*state[:3])
+        bot = Agent(self.strategies[player.id](state)[None], mode="prob", rng=self.rng)
+        yun, atk, defs = self.rule.decode_action(bot.step(0, Amask=Amask))
 
         if atk:
             return self._make_action(player, ActionType.ATTACK, atk)
@@ -88,12 +97,20 @@ class Game:
     def _handle_human_player_action(self, player: Player):
         print(f"[{player.id}]{player.name}! Choose your next move:")
         for action in self.get_available_action_list(player):
-            print(f"\t[{action.value}]\t{action.name}")
+            print(f"\t[{action.value}]\t{action.name}\t{self._cost_text(player, action)}")
 
         next_action_type = self._prompt_for_action(player)
         level = self._prompt_for_level(player, next_action_type)
 
         return self._make_action(player, next_action_type, level)
+
+    def _cost_text(self, player: Player, action_type: ActionType):
+        """what the available levels of an action cost"""
+        costs = {level: self.get_rule(player).cost[self._encode_action(action_type, level)]
+                 for level in self.get_available_action_level(player, action_type)}
+        if action_type == ActionType.YUN:
+            return f"+{-costs[1]} energy"
+        return ", ".join(f"level {level}: {cost or 'free'}" for level, cost in costs.items())
 
     def _prompt_for_action(self, player: Player):
         while True:
@@ -139,6 +156,7 @@ class Game:
             print(f"Game over - {winner} win!")
 
     def run(self):
+        print(*self.rule.describe([f"[{p.id}]{p.name}" for p in self.player_list]), sep="\n")
         while not self.game_stopped:
             self.run_once()
 

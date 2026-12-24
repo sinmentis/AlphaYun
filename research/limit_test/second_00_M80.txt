@@ -1,0 +1,6 @@
+setting 0 (6, 1, 1, 0, 0, 5) M 80 sweep 1 last change 1.0e+00 distance to first solver (win probability): band 4.6e-02, all 5.0e-01 1s
+setting 0 (6, 1, 1, 0, 0, 5) M 80 sweep 2 last change 1.0e+00 distance to first solver (win probability): band 6.7e-03, all 1.8e-01 2s
+setting 0 (6, 1, 1, 0, 0, 5) M 80 sweep 3 last change 3.5e-01 distance to first solver (win probability): band 3.5e-03, all 5.7e-02 3s
+setting 0 (6, 1, 1, 0, 0, 5) M 80 sweep 4 last change 1.1e-01 distance to first solver (win probability): band 9.0e-06, all 9.0e-06 4s
+setting 0 (6, 1, 1, 0, 0, 5) M 80 sweep 5 last change 2.9e-14 distance to first solver (win probability): band 9.0e-06, all 9.0e-06 5s
+E(80) from this solution: 0.062504

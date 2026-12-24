@@ -1,0 +1,12 @@
+0 (6, 1, 1, 0, 0, 5) cap 7 solver bracket 0e+00 lam 0.99: 8 sweeps, last change 2e-09, distance to solver 5.7e-02 lam 0.999: 6 sweeps, last change 1e-10, distance to solver 6.0e-03
+2 (4, 1, 2, 2, 2, 1) cap 5 solver bracket 0e+00 lam 0.99: 2 sweeps, last change 1e-16, distance to solver 3.8e-02 lam 0.999: 2 sweeps, last change 1e-16, distance to solver 4.0e-03
+4 (3, 5, 5, 2, 5, 5) cap 6 solver bracket 0e+00 lam 0.99: 2 sweeps, last change 3e-16, distance to solver 4.6e-02 lam 0.999: 2 sweeps, last change 3e-16, distance to solver 5.0e-03
+6 (6, 4, 2, 3, 5, 3) cap 7 solver bracket 0e+00 lam 0.99: 2 sweeps, last change 1e-16, distance to solver 2.0e-02 lam 0.999: 2 sweeps, last change 1e-16, distance to solver 2.0e-03
+8 (6, 3, 2, 0, 0, 4) cap 7 solver bracket 1e-10 lam 0.99: 45 sweeps, last change 7e-09, distance to solver 1.2e-01 lam 0.999: 109 sweeps, last change 9e-09, distance to solver 3.3e-02
+10 (2, 0, 3, 6, 2, 1) cap 4 solver bracket 2e-11 lam 0.99: 54 sweeps, last change 8e-09, distance to solver 1.4e-01 lam 0.999: 137 sweeps, last change 9e-09, distance to solver 4.1e-02
+12 (5, 4, 5, 0, 3, 1) cap 6 solver bracket 5e-12 lam 0.99: 65 sweeps, last change 9e-09, distance to solver 1.7e-01 lam 0.999: 172 sweeps, last change 9e-09, distance to solver 5.1e-02
+14 (6, 1, 6, 6, 1, 0) cap 7 solver bracket 0e+00 lam 0.99: 2 sweeps, last change 2e-16, distance to solver 5.7e-02 lam 0.999: 2 sweeps, last change 2e-16, distance to solver 6.0e-03
+16 (5, 0, 5, 2, 3, 2) cap 6 solver bracket 6e-11 lam 0.99: 47 sweeps, last change 9e-09, distance to solver 1.3e-01 lam 0.999: 117 sweeps, last change 9e-09, distance to solver 3.5e-02
+18 (1, 0, 5, 2, 5, None) cap 6 solver bracket 2e-11 lam 0.99: 16 sweeps, last change 4e-09, distance to solver 5.6e-02 lam 0.999: 16 sweeps, last change 5e-09, distance to solver 6.0e-03
+20 (2, 6, 6, 4, 0, 1) cap 7 solver bracket 0e+00 lam 0.99: 2 sweeps, last change 1e-16, distance to solver 2.0e-02 lam 0.999: 2 sweeps, last change 1e-16, distance to solver 2.0e-03
+22 (1, 0, 1, 2, 1, 0) cap 2 solver bracket 4e-12 lam 0.99: 79 sweeps, last change 9e-09, distance to solver 2.0e-01 lam 0.999: 215 sweeps, last change 1e-08, distance to solver 6.4e-02

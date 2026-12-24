@@ -1,3 +1,4 @@
+import functools
 import os
 import subprocess
 import sys
@@ -6,14 +7,16 @@ import numpy as np
 import pytest
 
 from src.model.checkpoint import load_model
+from src.model import cli
+from src.model.cli import EXAMPLES, SHIPPED, solved_model
 from src.model.env import Rule, YunEnv
 from src.model.eval import mean_value
-from src.model.exact import exploitability
+from src.model.exact import exploitability, solve
 from src.model.train import PSRO_Q, population_regret, solve_nash
 
 
-def script(root, module, *args, ok=True):
-    run = subprocess.run([sys.executable, "-m", module, *map(str, args)], capture_output=True, text=True, cwd=root,
+def script(root, module, *args, ok=True, text=None):
+    run = subprocess.run([sys.executable, "-m", module, *map(str, args)], capture_output=True, text=True, cwd=root, input=text,
                          env={**os.environ, "MPLBACKEND": "Agg"}, timeout=300)
     assert (run.returncode == 0) == ok, run.stderr
     return run.stdout + run.stderr
@@ -55,6 +58,87 @@ def test_eval_reads_shipped_models(root, bot, start):
     script(root, "src.model.eval", "--model_file", f"src/model/ckpts/{bot}", "--tour", ok=False)
 
 
+UNEQUAL = ["--max_energy", 4, "--attack_cost", "1,3", "--defence_cost", 1, "--init_energy", 0, "--cover", "yes",
+           "--player2", "max_energy=3", "max_defence=2", "defence_cost=0,1", "charge=2"]
+UNEQUAL_RULE = Rule(4, init_energy=0, attack_cost=(1, 3), defence_cost=1, cover=True,
+                    player2=dict(n_max_energy=3, max_defence=2, defence_cost=(0, 1), charge=2))
+UNCAPPED = ["--max_energy", "none", "--levels", 1, "--init_energy", 0]
+
+
+@pytest.mark.parametrize("options, rule", [(UNEQUAL, UNEQUAL_RULE), (UNCAPPED, Rule(None, 1, 0))], ids=["unequal", "uncapped"])
+@pytest.mark.parametrize("module", ["src.model.exact", "src.model.train"])
+def test_scripts_accept_any_rule(root, tmp_path, module, options, rule):
+    out = script(root, module, *options, "--model_file", tmp_path / "m")
+    assert "value for player 1 at the start" in out and "NOT SETTLED" not in out
+    loaded, model = load_model(tmp_path / "m")
+    assert loaded == rule and ("nash2" in model) != rule.symmetric and ("box" in model) == (rule.n_states is None)
+    out = script(root, "src.model.eval", "--model_file", tmp_path / "m", "--seed", 0, "--exact", "--run", "--stats",
+                 "--selfplay", "--num_matches", 50, "--max_steps", 50)
+    assert "start of the game" in out
+
+
+def test_main_solves_a_new_rule_once(root, tmp_path):
+    options = [*UNEQUAL, "--seat", 2, "--seed", 0, "--cache", tmp_path / "cache"]
+    first = script(root, "src.main", *options, text="0\n" * 500)
+    second = script(root, "src.main", *options, text="0\n" * 500)
+    assert "Solving this rule" in first and "Solving this rule" not in second
+    assert first[first.index("Round 1"):] == second[second.index("Round 1"):]
+    assert "Game over - [0]: COM win!" in first and len(list((tmp_path / "cache").iterdir())) == 1
+    assert solved_model(EXAMPLES["house"], tmp_path / "no") == SHIPPED and not (tmp_path / "no").exists()
+
+
+def test_default_rule_has_no_cap_and_no_limit(root, tmp_path):
+    out = script(root, "src.main", "--cache", tmp_path, text="")
+    assert "cap: no limit" in out and "defences in a row: no limit" in out
+    script(root, "src.model.exact", "--model_file", tmp_path / "x")
+    assert load_model(tmp_path / "x")[0] == EXAMPLES["plain"] == Rule()
+
+
+def test_unsettled_results_stay_visible(tmp_path, monkeypatch, capsys):
+    monkeypatch.setattr(cli, "solve", functools.partial(solve, max_states=100))
+    rule = Rule(None, 3, 1, cover=True, player2=dict(cover=False))
+    first = solved_model(rule, tmp_path)
+    assert "NOT SETTLED" in capsys.readouterr().out
+    assert solved_model(rule, tmp_path) == first
+    out = capsys.readouterr().out
+    assert "NOT SETTLED" in out and "Solving" not in out
+
+
+def test_unusable_cache_files_are_replaced(tmp_path, monkeypatch, capsys):
+    rule = Rule(2, 2, 0)
+    file = solved_model(rule, tmp_path)
+    good = file.read_bytes()
+    for bad in (b"xx", b"", good[:len(good) // 2], good[:200] + bytes(50) + good[250:]):
+        file.write_bytes(bad)
+        capsys.readouterr()
+        assert solved_model(rule, tmp_path) == file and "Solving" in capsys.readouterr().out
+        assert load_model(file)[0] == rule
+    monkeypatch.setattr(cli, "VERSION", cli.VERSION + 1)  # a solution by an older solver
+    assert solved_model(rule, tmp_path) != file and "Solving" in capsys.readouterr().out
+    monkeypatch.undo()
+    other = solved_model(Rule(3, 2, 0), tmp_path)
+    file.write_bytes(other.read_bytes())
+    capsys.readouterr()
+    assert solved_model(rule, tmp_path) == file and "Solving" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("module, options, message", [
+    ("src.main", ["--levels", 2, "--attack_cost", "1,2,3"], "level is 2"),
+    ("src.main", ["--player2", "levels=2", "attack_cost=1,2,3,4"], "level is 2"),
+    ("src.main", ["--max_defence", 5000], "max_states"),
+    ("src.model.eval", ["--max_defence", 5000], "max_states"),
+    ("src.model.exact", ["--max_defence", 5000], "max_states"),
+    ("src.model.train", ["--max_defence", 5000], "max_states"),
+    ("src.main", ["--bot", "x.npz", "--levels", 2], "either --bot or"),
+    ("src.main", ["--attack_cost", "1,x"], "--attack_cost"),
+    ("src.main", ["--player2", "colour=2"], "--player2"),
+    ("src.model.train", ["--algo", "psro", *UNEQUAL], "psro"),
+    ("src.model.train", ["--algo", "psro", *UNCAPPED], "psro")])
+def test_unusable_options_are_refused(root, module, options, message):
+    out = script(root, module, *options, ok=False)
+    assert message in out and "Traceback" not in out
+
+
 def test_mean_value_over_visits():
     """averages over the visits, not over states or defence counters; terminal states are left out"""
     rule = Rule(1, 1, 0, max_defence=1)
@@ -68,6 +152,9 @@ def test_mean_value_over_visits():
 def test_exact_script(root, tmp_path):
     out = script(root, "src.model.exact", "--Smax", 3, "--Amax", 2, "--max_defence", 2, "--model_file", tmp_path / "x")
     assert "exploitability" in out and load_model(tmp_path / "x")[0].max_defence == 2
+    options = ["--max_energy", 8, "--levels", 2, "--max_defence", 2, "--model_file", tmp_path / "y"]
+    assert "too many to solve at once" in script(root, "src.model.exact", *options, "--max_states", 700)
+    assert "too many" not in script(root, "src.model.exact", *options, "--max_states", 729)
 
 
 def test_meta_game_lp():

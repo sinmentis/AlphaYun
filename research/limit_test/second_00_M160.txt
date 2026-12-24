@@ -1,0 +1,6 @@
+setting 0 (6, 1, 1, 0, 0, 5) M 160 sweep 1 last change 1.0e+00 distance to first solver (win probability): band 4.2e-02, all 5.0e-01 4s
+setting 0 (6, 1, 1, 0, 0, 5) M 160 sweep 2 last change 1.0e+00 distance to first solver (win probability): band 3.5e-03, all 1.8e-01 9s
+setting 0 (6, 1, 1, 0, 0, 5) M 160 sweep 3 last change 3.5e-01 distance to first solver (win probability): band 1.9e-03, all 5.7e-02 13s
+setting 0 (6, 1, 1, 0, 0, 5) M 160 sweep 4 last change 1.1e-01 distance to first solver (win probability): band 1.5e-05, all 1.5e-05 17s
+setting 0 (6, 1, 1, 0, 0, 5) M 160 sweep 5 last change 2.9e-14 distance to first solver (win probability): band 1.5e-05, all 1.5e-05 21s
+E(160) from this solution: 0.057550

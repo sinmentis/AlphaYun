@@ -4,6 +4,8 @@
 This file asks what happens when the weaker attack is missing, when a counter also stops it, or when counters may not be
 used too often in a row. It collects the statements, the full proofs and the computed evidence from `research/mechanism/`.
 
+**Later results.** `COUNTER_LIMITS.md` now proves Law KL (Section 8 below) for all limits, all whole-number costs and any energy caps, as its Theorem L. It also proves the case of Theorem LK without a cap that is called open below (its Section 8.5). Only AI agents have checked these proofs. In this file a limit on counters is a parameter, and no value of it is special.
+
 ## 0. Summary
 
 **When is the weaker attack needed?** It is needed to punish a counter. Player 2's weaker attack matters exactly when player 1's
@@ -24,11 +26,11 @@ If a needed weaker attack is missing or stopped, the law of `PROOFS.md` fails an
 | Theorem W | A player whose counter stops everything beats an opponent who must pay for each answer | proved, explicit bound |
 | Theorem A | Free counters on both sides, one weaker attack: its owner wins in the limit | proved, for a finite cap on the opponent |
 | Theorem O | The law with exactly one effective weaker attack | proved, constants of one half not explicit |
-| Theorem LK | The replacement law | proved from the results above and `PROOFS.md`, jumps excluded. If both counters are free and exactly one weaker attack is effective, a finite cap is also assumed (Section 7) |
+| Theorem LK | The replacement law | proved from the results above and `PROOFS.md`, jumps excluded. If both counters are free and exactly one weaker attack is effective, a finite cap is also assumed (Section 7). The case without a cap is proved in `COUNTER_LIMITS.md`, Section 8.5 |
 | Corollary N | Exact condition under which the original law holds | proved, under the same assumptions as Theorem LK |
 | Proposition R | Certain loss under a limit on consecutive counters | proved |
 | Proposition Z | Certain loss with zero energy under such a limit, if every attack of that player costs at least 1 | proved; corrected after the audit |
-| Law KL | Full law with counter limits | **conjecture**, computed support |
+| Law KL | Full law with counter limits | no proof in this file; **proved in `COUNTER_LIMITS.md`** (Theorem L), checked by AI only. Its frozen test met the condition for support and also, in one setting, the condition for falsification (`limit_test/RESULTS.md`) |
 | Formula BL | Shape of the smoothed jump at finite stock | **conjecture**, formal derivation and computed support |
 | Section 9 | Grid of 162 rule variants, slow cells, optimal mixing | computed |
 
@@ -291,7 +293,7 @@ Hence he wins with probability at least $g=\frac Aq-\frac\psi q=\Lambda'-O(\sqrt
 **Theorem LK. Proved.** Assume not both $d_1\ge c_1$ and $d_2\ge c_2$. Let $n,m\to\infty$ with $n/s\to z\in(0,1)$, where $z$ is not a jump of LK. If $w_1=1$, $w_2=0$ and $d_1=d_2=0$, assume also that player 2's energy has a finite cap, which may grow along the sequence, and that his attacks that beat player 1's weaker attack cost at least 1. Make the same assumption with the players exchanged.
 Then the lower and the upper value tend to the value given by LK.
 
-Without a cap, the case of two free counters and exactly one effective weaker attack is open, because Theorem A uses the cap.
+The proof below leaves the case of two free counters and exactly one effective weaker attack open without a cap, because Theorem A uses the cap. `COUNTER_LIMITS.md`, Section 8.5, treats that case without a cap.
 
 *Proof.*
 
@@ -338,7 +340,7 @@ Epirito (2022, a LessWrong post) notes informally that an unpunished block leads
 
 ## 8. Limits on consecutive counters
 
-Now each player $i$ may use at most $K_i$ counters in a row. After that he must charge or attack before he may counter again. The playable version of the game has such a limit. In this section $K$ is player 1's limit and is finite.
+Now each player $i$ may use at most $K_i$ counters in a row. After that he must charge or attack before he may counter again. $K_i$ is a parameter: 0, any whole number, or none. In this section $K$ is player 1's limit and is finite.
 
 **Proposition R (certain loss). Proved.** Put
 $$R=\max\{a+D:\ a,D\ge0\text{ integers},\ c_1a+d_1D\le n,\ D\le K(a+1)\}.$$
@@ -367,15 +369,15 @@ Example: player 1's attacks cost 0 and 2, player 2's cost 1 and 2, all counters 
 | 1 | 0.333 | 0.205 | 0 | 0 | 0 |
 | 2 | 0.429 | 0.282 | 0.094 | 0.051 | 0 |
 
-The false version claimed 0 from $m=K+1$ on. In this example Proposition R still gives certain loss from $m=(K+1)c_2$ on, that is from $m=4$ and $m=6$. This agrees with the table. The playable rules have attack costs 1 to 3, so the corrected proposition covers them.
+The false version claimed 0 from $m=K+1$ on. In this example Proposition R still gives certain loss from $m=(K+1)c_2$ on, that is from $m=4$ and $m=6$. This agrees with the table. The corrected proposition covers every rule in which no attack is free, for example attack costs 1, 2 and 3.
 
-**Law KL. Conjecture.** Let both players have an effective weaker attack. Let player $i$ attack with probability $p$ whenever he may still counter, and for certain when he has reached his limit. The mean number of rounds from one attack to the next is $\sum_{j=0}^{K_i}(1-p)^j$. So he attacks in a fraction
+**Law KL. A conjecture when this section was written, since proved** as Theorem L of `COUNTER_LIMITS.md`, with an error bound. Let both players have an effective weaker attack. Let player $i$ attack with probability $p$ whenever he may still counter, and for certain when he has reached his limit. The mean number of rounds from one attack to the next is $\sum_{j=0}^{K_i}(1-p)^j$. So he attacks in a fraction
 $$f_i(p)=\frac{p}{1-(1-p)^{K_i+1}}\qquad(f_i(p)=p\text{ without a limit})$$
-of the rounds. His mean spending per round is $S_i(p)=c_if_i(p)+e_i(1-f_i(p))$. The conjecture is that $P$ tends to the solution of
+of the rounds. His mean spending per round is $S_i(p)=c_if_i(p)+e_i(1-f_i(p))$. The claim is that $P$ tends to the solution of
 $$\frac nm=\frac{S_1(P)}{S_2(1-P)},$$
 clipped to 0 and 1, and that the counters already used at the start do not matter in the limit.
 
-*Why it is plausible.* Without limits this equation is C2 (`PROOFS.md`, Section 4). Its solution reaches $P=0$ at the share $z_0$ of Corollary R1, because $f_1(0)=1/(K+1)$. So it agrees with what is proved. In the contested region it rests on the spending argument above and on computation. There is no proof there.
+*Why it is plausible.* Without limits this equation is C2 (`PROOFS.md`, Section 4). Its solution reaches $P=0$ at the share $z_0$ of Corollary R1, because $f_1(0)=1/(K+1)$. So it agrees with what is proved. In the contested region this file has only the spending argument above and computation. The proof is in `COUNTER_LIMITS.md`, Sections 3 to 6.
 
 For free counters and equal top attack costs the law reads $n/m=f_1(P)/f_2(1-P)$. With $K_1=K_2=K$:
 
@@ -500,14 +502,14 @@ If $d_1>c_1$, player 1's top attack has probability close to 1. If $d_1=c_1$ it 
 
 Over all possible starting counters the error is larger but also falls, for example 0.021 against 0.013 in the second cell at $s=240$. In that cell the bracket is about as wide as the error.
 
-*The playable rules* (at most 4 counters in a row, free counters, attacks of cost 1 to 3).
+*One example rule*: free counters, attacks of cost 1 to 3 and the limit $K=4$ for both players.
 
 | Share | 0.2 | 0.3 | 0.4 |
 |---|---|---|---|
 | KL | 0.073 | 0.244 | 0.379 |
 | Solved, $s=180$ | 0.081 | 0.246 | 0.379 |
 
-With 0 energy against $m=1,2,3,4$ the win probability is 0.179, 0.069, 0.024, 0.010. From $m=5$ on it is 0, as Proposition Z says. These numbers are the same with cap 60 and with cap 8.
+With 0 energy against $m=1,2,3,4$ the win probability is 0.179, 0.069, 0.024, 0.010. From $m=5$ on it is 0, as Proposition Z says. These numbers are the same at the two caps tried, 8 and 60.
 
 *One attack level with a limit.* With free counters and no limit this game is a draw. With a finite limit it tends to winner-takes-all at $n=m$ in every case solved. For attack cost 1 and $K=1$, $P$ at share 0.4 is 0.040, 0.008, 0.0003 at $s=60,120,240$. For $K=4$ it is 0.210 and 0.131 at $s=60,120$. This is computed only.
 
@@ -515,12 +517,12 @@ With 0 energy against $m=1,2,3,4$ the win probability is 0.179, 0.069, 0.024, 0.
 
 ## 10. What is open
 
-1. **Law KL** in the contested region. Only the region of certain loss is proved.
+1. **Law KL** in the contested region. *Since proved in `COUNTER_LIMITS.md`* (Theorem L; AI checks only). This file proves only the region of certain loss.
 2. **Formula BL.** Only a formal derivation exists. The case of fully covered weaker attacks was treated for equal costs and gains only.
-3. **Theorem A without a cap** on player 2's energy. Theorem LK and Corollary N inherit this gap when both counters are free and exactly one weaker attack is effective.
+3. **Theorem A without a cap** on player 2's energy. Theorem LK and Corollary N inherit this gap when both counters are free and exactly one weaker attack is effective. *Since proved without a cap*, by another argument, in `COUNTER_LIMITS.md`, Section 8.5.
 4. **Explicit constants and the true rate in Theorem O(2).** The proof gives $\sqrt{\log s/s}$. The numbers suggest $1/\sqrt s$. Condition (6.3) shows how large $K$ must be for one step only.
-5. **One attack level with a counter limit.** Winner-takes-all is computed, not proved.
-6. **Lemmas M1 and M2 with counter limits.** They are stated without limits.
+5. **One attack level with a counter limit.** Winner-takes-all is computed here, not proved. *`COUNTER_LIMITS.md`, Section 8.5, now proves it* without caps, for rules in which the opponent's stock does not decide which counters are legal.
+6. **Lemmas M1 and M2 with counter limits.** They are stated without limits. Lemma S of `COUNTER_LIMITS.md`, Section 7.3, proves the monotonicity in own and opposing stock with limits, for counters that do not cover. Lemma M2 with limits is still open.
 7. **A human check** of all proofs in this file, above all of Section 6.2. So far only AI agents have checked them.
 
 ## 11. Files
@@ -531,7 +533,7 @@ All in `research/mechanism/`.
 |---|---|
 | Original proofs of W, A, O and LK, with checks | `proof_lk.py`, `proof_lk.log` |
 | Monotonicity and dominance | `check_dominance.py`, `check_dominance.log` |
-| Counter limit: proof, checks, playable rules | `check_limit.py`, `check_limit.log`, `run_limit.py`, `limit.log` |
+| Counter limit: proof, checks, example rule | `check_limit.py`, `check_limit.log`, `run_limit.py`, `limit.log` |
 | Frozen predictions | `PREDICTIONS.txt`, `PREDICTIONS2.txt` and their `.sha256` files |
 | Grid of 162 cells and scoring | `cells.py`, `run_grid.py`, `score.py`, `score.txt` |
 | Tests added after review | `run_repair.py`, `repair_*.log` |
@@ -546,7 +548,7 @@ All in `research/mechanism/`.
 The auditor was an AI agent that had this file but not the working notes. The first three lists below report what it said. Its scripts are not stored here.
 
 **Derived again and found correct.** Lemmas M1 and M2, Theorem W, Corollaries W1 (all constants) and W2, Theorem A, Theorem O(1), Theorem O(2) for large $K$, every case of Theorem LK, Corollary N, Proposition R and the limit in Corollary R1. Also the agreement of KL with C2 and with $z_0$, and the formal derivation of BL.
-KL and BL remain conjectures.
+KL and BL were conjectures at that time. BL still is one. For KL see the note at the top.
 
 **Tested numerically with its own code.** It reports no violation in these tests:
 
@@ -556,7 +558,7 @@ KL and BL remain conjectures.
 * Theorem O(2) at 8,000 random states, with $K$ equal to 10 and 40 times the largest cost.
 * Best responses for Theorem A with $J=1,2,3$.
 
-It also reproduced the table in Section 2, the entries 0.182 and 0.561 at $s=240$ in Section 9.3, the table of KL in Section 8, and the numbers for the playable rules at zero energy.
+It also reproduced the table in Section 2, the entries 0.182 and 0.561 at $s=240$ in Section 9.3, the table of KL in Section 8, and the numbers for the example rule with $K=4$ at zero energy.
 
 **Not checked by the auditor.** The grid counts of Section 9.2, the numbers in Section 9.7, and the KL results for unequal players in Section 9.8.
 

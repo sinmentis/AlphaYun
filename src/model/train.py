@@ -9,10 +9,11 @@ Two methods:
           strategies state by state, which is not the mixture found by the meta-game, and it
           does not converge to an equilibrium (see "expl" in its output)
 """
-from src.model.env import YunEnv, Rule
+from src.model.env import YunEnv
 from src.model.agent import Agent, tabular_Q
-from src.model.checkpoint import save_model
-from src.model.exact import Table, best_response, exploitability, solve
+from src.model.checkpoint import save_model, save_solution
+from src.model.cli import add_rule_arguments, report, rule_from_args
+from src.model.exact import Solution, Table, as_table, best_response, exploitability, most_states, solve, solve_on_boxes
 import numpy as np
 import argparse, time, itertools
 from tqdm import tqdm
@@ -81,7 +82,7 @@ def PSRO_Q(env, num_iters=1000, num_steps_per_iter = 10000, eps=0.1, alpha=0.1, 
     """
     rng = env.np_random
     table = Table(env.rule)
-    start = env.rule.encode_state(env.rule.init_energy, env.rule.init_energy)
+    start = env.rule.encode_state(*env.rule.start)
     # initialize a random pure strategy
     tmp = rng.random((env.observation_space.n,env.action_space.n))*env.action_matrix
     pi = np.eye(env.action_space.n)[tmp.argmax(-1)]
@@ -143,50 +144,63 @@ def PSRO_Q(env, num_iters=1000, num_steps_per_iter = 10000, eps=0.1, alpha=0.1, 
 
 def double_oracle(rule, num_iters=1000, gamma=1.0, tol=1e-8, rng=None):
     """
-    State-level double oracle: keep a set of actions for every state, solve the game restricted
-    to these sets, add the exact best response to the solution, repeat. Stops when the exact
-    exploitability is below tol in every state.
+    State-level double oracle: keep a set of actions for every state and player, solve the game
+    restricted to these sets, add the exact best responses to the solution, repeat. Stops when
+    the exact exploitability is below tol in every state.
 
-    Undiscounted restricted games can converge very slowly (with few actions the players may
-    circle for long), so they are only solved roughly. This is safe, because the test for
-    stopping does not depend on it. If the best response has nothing new to add, the solution
-    is refined. If it is accurate already, all legal actions are added in the states where it
-    can be exploited: without discount the policy found for a restricted game can lose to a
-    response inside that game (for example one that waits), so refining would never end.
+    If the best responses have nothing new to add, all legal actions are added in the states
+    where the solution can be exploited: without discount the policy found for a restricted game
+    can lose to a response inside that game (for example one that waits). If that adds nothing
+    either, the whole game is solved and the search ends.
     """
     rng = np.random.default_rng() if rng is None else rng
-    table = Table(rule)
-    # start from a random pure strategy
-    actions = np.zeros_like(table.legal)
-    actions[np.arange(table.n), (rng.random(table.legal.shape) * table.legal).argmax(-1)] = True
+    table = as_table(rule, gamma)
+    states = np.arange(table.n)
+
+    def pure(legal):  # a random pure strategy
+        actions = np.zeros_like(legal)
+        actions[states, (rng.random(legal.shape) * legal).argmax(-1)] = True
+        return actions
+
+    def respond(T, policy):
+        try:
+            return best_response(T, policy, gamma)
+        except ArithmeticError:  # the response is still a good candidate, but its value is not known
+            return np.ones(T.n), best_response(T, policy, gamma, max_error=np.inf)[1]
+
+    # the sets of actions of both players, by the states of player 1
+    actions = pure(table.legal)
+    actions2 = actions[table.swap] if table.symmetric else pure(table.legal2)
     expls = []
-    solver_iter = 100
     pbar = tqdm(range(1, num_iters + 1), desc="Iter", position=0)
     for niter in pbar:
-        solution = solve(table, gamma, max_iter=solver_iter, actions=actions, strict=False)
-        # rough solutions can be ill-conditioned; that does not matter for a response, only at the end
-        value, response = best_response(table, solution.policy, gamma, max_error=1e-2)
-        expl = (value + value[table.swap]) / 2
-        if expl.max() < tol:
-            expl = exploitability(table, solution.policy, gamma)
+        solution = solve(table.restricted(actions, actions2), gamma, strict=False)
+        conceded, response = respond(table, solution.policy2)
+        secured, response2 = (conceded, response) if table.symmetric else respond(table.mirror, solution.policy)
+        secured = -secured[table.swap]
+        expl = (conceded - secured) / 2
         expls.append(expl.max())
-        pbar.set_description(f"max expl={expls[-1]:.2e}, actions={actions.sum()}/{table.legal.sum()}| Iter")
+        size = actions.sum() + actions2.sum()
+        pbar.set_description(f"max expl={expls[-1]:.2e}, actions={size}/{table.legal.sum() + table.legal2.sum()}| Iter")
         if expls[-1] < tol:
             break
-        more = actions | (response[:table.n] > 0)
-        if (more == actions).all():
-            if solution.iterations == solver_iter:
-                solver_iter *= 4
-            else:
-                more = actions | (table.legal & (expl > tol)[:, None])
-        actions = more
-    else:
-        print(f"stopped after {num_iters} iterations, exploitability {expls[-1]}")
+        more, more2 = actions | (response[:table.n] > 0), actions2 | (response2[table.swap] > 0)
+        if more.sum() + more2.sum() == size:
+            weak = (expl > tol)[:, None]
+            more, more2 = actions | (table.legal & weak), actions2 | (table.legal2 & weak)
+            if more.sum() + more2.sum() == size:
+                break
+        actions, actions2 = more, more2
+    if expls[-1] >= tol:
+        print(f"stopped after {niter} iterations, exploitability {expls[-1]}")
+    solution = Solution(table.rule, (secured + conceded) / 2, secured, conceded, solution.policy, solution.policy2,
+                        secured, conceded, niter)
     return {
         "nash": solution.policy,
         "value": solution.value,
         "actions": actions,
         "expl": expls,
+        "solution": solution,
     }
 
 
@@ -202,15 +216,17 @@ if __name__ == "__main__":
 
     parser.add_argument('--step_size', type=float, help="(psro) learning rate alpha", default=0.1)
     parser.add_argument('--eps', type=float, help="(psro) hyperparameter epsilon for epsilon greedy policy", default=0.1)
-    parser.add_argument('--Smax', type=int, help="max energy level of the game", default=5)
-    parser.add_argument('--Amax', type=int, help="max attack level of the game", default=3)
-    parser.add_argument('--max_defence', type=int, help="defences allowed in a row (default: no limit)", default=None)
     parser.add_argument('--gamma', type=float, default=None,
                         help="discount (default: 1 for do, 0.9 for the Q-learning of psro)")
     parser.add_argument('--payoff_gamma', type=float, default=1.0,
                         help="(psro) discount of the payoffs between strategies")
+    add_rule_arguments(parser)
 
     args = parser.parse_args()
+    rule = rule_from_args(parser, args)
+    if args.algo == "psro" and (rule.n_states is None or not rule.symmetric):
+        parser.error("psro is the historical baseline, only for equal players and a finite energy cap, "
+                     "for example --rule report")
 
     if args.seed is None:
         args.seed = int(time.time())
@@ -218,21 +234,33 @@ if __name__ == "__main__":
         args.gamma = 1.0 if args.algo == "do" else 0.9
     print("running with seed", args.seed)
 
-    rule = Rule(n_max_energy=args.Smax, level=args.Amax, init_energy=1, max_defence=args.max_defence)
-
     print("args:", args)
+    print("rule:", rule)
 
     print("Training...")
     start = time.time()
     if args.algo == "do":
-        data = double_oracle(rule, gamma=args.gamma, rng=np.random.default_rng(args.seed))
+        rng = np.random.default_rng(args.seed)
+        if rule.n_states is None or rule.n_states > most_states(rule):
+            # the double oracle takes the place of the solver on every box
+            try:
+                solution = solve_on_boxes(rule, gamma=args.gamma, strict=False, solver=lambda table, gamma, **_:
+                                          double_oracle(table, gamma=gamma, rng=rng)["solution"])
+            except ValueError as e:  # too many states
+                parser.error(str(e))
+            save_solution(args.model_file, rule, solution, gamma=args.gamma, seed=args.seed)
+        else:
+            data = double_oracle(rule, gamma=args.gamma, rng=rng)
+            solution = data.pop("solution")
+            save_solution(args.model_file, rule, solution, gamma=args.gamma, seed=args.seed, actions=data["actions"],
+                          expl=data["expl"])
+        report(rule, solution)
     else:
         # the original environment: at most 20 steps, a repeated state ends the game as a draw
         env = YunEnv(rule=rule, max_episode_steps=20, truncate_revisits=True)
         env.reset(seed=args.seed) # all random numbers come from env.np_random
         data = PSRO_Q(env, num_iters=args.num_iters, num_steps_per_iter = args.num_steps_per_iter, eps=args.eps, alpha=args.step_size,
                       gamma=args.gamma, payoff_gamma=args.payoff_gamma)
-
-    save_model(args.model_file, rule, gamma=args.gamma, seed=args.seed, **data)
+        save_model(args.model_file, rule, gamma=args.gamma, seed=args.seed, **data)
 
     print("Training complete, model saved at {}, elapsed {}s".format(args.model_file, round(time.time() - start, 2)))

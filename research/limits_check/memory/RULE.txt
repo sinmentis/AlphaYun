@@ -1,0 +1,9 @@
+Test of Theorem M (share laws) and Theorem D (decisive rules) on memory rules. Written before any of these settings is solved.
+Settings: rules.draw(seed=4101, per=3): 13 families, 39 settings, all numbers drawn at random. Predictions: pred.json (from predict.py: linear programs and
+relative value iteration, no use of the solver). Solver: mem.c, no energy cap; states with n+m>130 frozen at 0 (lower bound) or 1 (upper bound).
+Measured: s=30,60,120, all states n+m=s with share in [0.1,0.9], ALL legal memory states as start. P = midpoint of the two bounds.
+E(s) = largest |P - prediction|, leaving out shares within 0.1 of a jump of the predicted curve (a rise of more than 0.3 between shares 1/120 apart).
+Width(s) = largest gap between the two bounds on the same states.
+Verdict per setting. SUPPORTED: E(120)<0.002, or E falls at both doublings and E(120)<=0.75 E(60). FAILED: E(120)>=0.9 E(60), E(120)>=0.002 and Width(120)<=E(120)/2.
+Otherwise OPEN. All 39 are reported. Rival, scored the same way: the law of Theorem 2, which ignores the memory rule.
+Families expected to equal the rival: cool_weak, charges, exposed. For them the test cannot tell the two laws apart.

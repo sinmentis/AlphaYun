@@ -548,7 +548,7 @@ stays a valid bound whatever the stage solver returns. Only `gamble_clip` at $s=
 5. **Rate of convergence.** The proof gives none. Examples at $s=1920$ still have errors up to $.25$. For C2, `PROOFS.md` proves $O(\log s/s)$.
 6. **Energy caps.** Theorem G is for unlimited stocks. We expect a cap to be harmless when no active action earns stock, but no proof is written here. Section 9 shows that capped and uncapped games can differ when stocks grow.
 7. **Legality that depends on the opponent's stock.** This is treated for C2 only (Section 5.3).
-8. **Costs or charges that scale with the stocks, rules with memory** (such as a limit on consecutive counters), **more than two players.** Not studied.
+8. **Costs or charges that scale with the stocks, more than two players.** Not studied. **Rules with a finite memory**, such as a limit on consecutive counters, are not covered here. `COUNTER_LIMITS.md` treats them: Theorem M (its Section 8) extends Theorem G to them, and Theorem L gives the law for limits on counters with an error bound.
 9. **More than one resource per player.** There is a conjecture for one such game.
 
 **Conjecture (two resources).** Player $i$ holds ammunition $a_i$ and shields $b_i$. Every attack costs one unit of ammunition and every named counter one shield. There are two attack levels, and a player may charge either stock. As the stocks grow in fixed proportions,
