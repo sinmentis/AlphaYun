@@ -79,6 +79,6 @@ In `law_test/`, expect differences in the last digits of `results.csv`, `supplem
 **Paperwork**
 
 7. The first round of this work is committed on the branch `research/energy-share-law`. Commit the later changes as well, archive everything with a permanent identifier, and put the address into Section 11 of the article. The commits do not prove that the rule of the first test came first. For the second test the rule was committed before the runs, but the commit times come from the local clock.
-8. Fill in authors, affiliations, contributions, funding and competing interests. Confirm the statement on the use of AI, and keep the note about AI-only checking on the first page until item 1 is done.
+8. Get every human author's agreement to be listed. Declare funding and competing interests. Confirm the statements on contributions and on the use of AI. Check the journal's rule on AI authors, because many do not accept Claude as an author. Keep the note about AI-only checking on the first page until item 1 is done.
 9. Turn `PROOFS.md`, `COUNTER_LIMITS.md` and `MECHANISM.md` into a formal supplement, and add a script for the numbers that `REVIEW.md` lists as not reproducible.
 10. Before any study with people: ethics approval, a justified sample size and public registration.

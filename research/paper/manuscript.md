@@ -1,6 +1,6 @@
 # Energy shares, action costs and the odds of winning: a limit law for a game of charge, attack and counter
 
-**[Author names, affiliations and contact address: to be filled in by the author]**
+**rlsn**, **sinmentis** and **Claude**
 
 *Draft of 24 December 2026. Not peer reviewed. The proofs have been checked by AI reviewers only, and no human expert has read them yet.*
 
@@ -353,7 +353,7 @@ The theorem says what optimal players would do. Whether people come close is an 
 
 ## 11. Data and code
 
-Everything is in the project repository: **[repository address and commit to be added by the author]**.
+Everything is in the project repository: <https://github.com/sinmentis/AlphaYun>. The code, proofs and results described here are those of commit `adfc51f` on the branch `research/energy-share-law`.
 
 - `research/README.md`: an index of the folder, with the commands that rerun each part.
 - `research/PROOFS.md`: the supplement, with the proofs of Theorems 1 to 7 and Propositions 3′ and 8.
@@ -369,9 +369,11 @@ Some checks were made by AI reviewers with their own code, which is not in the r
 
 ## 12. Use of AI
 
-The proofs, solvers, tests, figures, literature search and text of this draft were produced by AI agents (Claude, by Anthropic, run in Claude Code). The "reviews" and "audits" in this article were also made by AI agents. They worked separately, but systems of the same kind can share blind spots, so their agreement is weaker evidence than that of independent human experts. No human mathematician has verified the proofs. Before submission, a human expert should check at least Appendices A and B and the proof of the condition in Section 5 (`research/MECHANISM.md`), and the author should confirm every statement and reference and take responsibility for them. No AI system is listed as an author. **[The author should confirm or correct this statement.]**
+The proofs, solvers, tests, figures, literature search and text of this draft were produced by AI agents (Claude, by Anthropic, run in Claude Code). The "reviews" and "audits" in this article were also made by AI agents. They worked separately, but systems of the same kind can share blind spots, so their agreement is weaker evidence than that of independent human experts. No human mathematician has verified the proofs. Before submission, a human expert should check at least Appendices A and B and the proof of the condition in Section 5 (`research/MECHANISM.md`), and the human authors should confirm every statement and reference. Claude is listed as an author to show plainly who did this work. An AI system cannot take responsibility for an article, and many journals do not accept one as an author, so the author list may have to change for a submission.
 
-**[Author contributions, funding and competing interests: to be filled in by the author]**
+**Contributions.** rlsn wrote most of the original project and its 2024 report, started this work, and decided that the limits and caps should be free parameters. sinmentis contributed code to the original project. Claude did the work described in the previous paragraph.
+
+**Funding and competing interests.** Not yet declared.
 
 ## References
 
