@@ -1,0 +1,4 @@
+tables without an always-legal action: []
+income 1 limit formula at z->0: 0.2500 bounds on P(0,s), s=60..480: [(60, 0.018, 0.018), (120, 0.0162, 0.0162), (240, 0.0154, 0.0154), (480, 0.015, 0.015)]
+income 2 limit formula at z->0: 0.4000 bounds on P(0,s), s=60..480: [(60, 0.0616, 0.0616), (120, 0.059, 0.059), (240, 0.0579, 0.0579), (480, 0.0574, 0.0574)]
+22 tables; width at (8,8), box 128: min 0.0418 max 0.7470 | last/previous decrease: min 0.20 max 0.98 | geometric extrapolation of the width: min 0.0411 max 0.7301

@@ -16,9 +16,9 @@ class BaseAction:
     level: int
 
     def __str__(self):
-        return self.action_type
+        return f"{self.action_type.name}! (lvl {self.level})"
 
     def __repr__(self):
         return f"initiator_id: {str(self.initiator_id)}\t" \
                f"target: {' '.join([str(target) for target in self.target_id_list])}\t" \
-               f"action_type: {str(self.action_type)}\tlevel: {self.level}"
+               f"action_type: {self.action_type.name}\tlevel: {self.level}"

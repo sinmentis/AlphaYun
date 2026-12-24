@@ -1,0 +1,42 @@
+ 0 c1=5 d1=3 c2=3 d2=0  E 0.0571 0.0282 0.0141  ratios 0.493 0.499  mean-ratio 0.560 
+ 1 c1=6 d1=2 c2=1 d2=4  E 0.0889 0.0556 0.0270  ratios 0.625 0.486  mean-ratio 0.499 
+ 2 c1=5 d1=2 c2=1 d2=0  E 0.0101 0.0064 0.0042  ratios 0.638 0.654  mean-ratio 0.654 
+ 3 c1=1 d1=6 c2=4 d2=3  E 0.0769 0.0400 0.0204  ratios 0.520 0.510  mean-ratio 0.494 
+ 4 c1=5 d1=0 c2=5 d2=3  E 0.0707 0.0343 0.0172  ratios 0.485 0.501  mean-ratio 0.548 
+ 5 c1=4 d1=0 c2=3 d2=5  E 0.0537 0.0362 0.0199  ratios 0.674 0.550  mean-ratio 0.504 
+ 6 c1=6 d1=1 c2=2 d2=3  E 0.0795 0.0588 0.0312  ratios 0.739 0.531  mean-ratio 0.502 
+ 7 c1=5 d1=3 c2=6 d2=3  E 0.0455 0.0160 0.0107  ratios 0.352 0.666  mean-ratio 0.460 
+ 8 c1=2 d1=1 c2=5 d2=2  E 0.0304 0.0159 0.0081  ratios 0.522 0.512  mean-ratio 0.495 
+ 9 c1=1 d1=2 c2=6 d2=1  E 0.0727 0.0556 0.0270  ratios 0.764 0.486  mean-ratio 0.493 
+10 c1=6 d1=5 c2=6 d2=0  E 0.0912 0.0435 0.0214  ratios 0.478 0.491  mean-ratio 0.536 
+11 c1=5 d1=5 c2=5 d2=3  E 0.1250 0.0714 0.0385  ratios 0.571 0.538  mean-ratio 0.505 
+12 c1=2 d1=0 c2=6 d2=5  E 0.0591 0.0260 0.0151  ratios 0.440 0.582  mean-ratio 0.540 
+13 c1=5 d1=3 c2=4 d2=0  E 0.0652 0.0319 0.0159  ratios 0.489 0.498  mean-ratio 0.560 
+14 c1=3 d1=4 c2=6 d2=0  E 0.0774 0.0508 0.0264  ratios 0.656 0.519  mean-ratio 0.503 
+15 c1=2 d1=0 c2=5 d2=2  E 0.0420 0.0211 0.0111  ratios 0.502 0.524  mean-ratio 0.574 
+16 c1=6 d1=3 c2=1 d2=3  E 0.0889 0.0556 0.0262  ratios 0.625 0.471  mean-ratio 0.485 
+17 c1=5 d1=4 c2=6 d2=6  E 0.1948 0.0769 0.0490  ratios 0.395 0.637  mean-ratio 0.490 
+18 c1=4 d1=6 c2=6 d2=2  E 0.1250 0.0714 0.0385  ratios 0.571 0.538  mean-ratio 0.499 
+19 c1=3 d1=6 c2=3 d2=1  E 0.0833 0.0455 0.0238  ratios 0.545 0.524  mean-ratio 0.503 
+20 c1=6 d1=1 c2=5 d2=3  E 0.0742 0.0361 0.0178  ratios 0.487 0.493  mean-ratio 0.530 
+21 c1=2 d1=2 c2=4 d2=0  E 0.0659 0.0351 0.0181  ratios 0.533 0.517  mean-ratio 0.502 
+22 c1=3 d1=5 c2=3 d2=1  E 0.0833 0.0455 0.0238  ratios 0.545 0.524  mean-ratio 0.503 
+23 c1=3 d1=0 c2=3 d2=2  E 0.0347 0.0170 0.0085  ratios 0.490 0.502  mean-ratio 0.555 
+24 c1=5 d1=5 c2=6 d2=4  E 0.1058 0.0769 0.0382  ratios 0.727 0.496  mean-ratio 0.485 
+25 c1=3 d1=0 c2=4 d2=1  E 0.0452 0.0225 0.0115  ratios 0.497 0.514  mean-ratio 0.549 
+26 c1=2 d1=1 c2=4 d2=4  E 0.1179 0.0662 0.0352  ratios 0.562 0.532  mean-ratio 0.501 
+27 c1=5 d1=4 c2=5 d2=3  E 0.0416 0.0299 0.0128  ratios 0.719 0.428  mean-ratio 0.483 
+28 c1=2 d1=6 c2=6 d2=3  E 0.0750 0.0588 0.0312  ratios 0.784 0.531  mean-ratio 0.502 
+29 c1=3 d1=4 c2=3 d2=2  E 0.0833 0.0455 0.0238  ratios 0.545 0.524  mean-ratio 0.514 
+30 c1=1 d1=3 c2=5 d2=4  E 0.0909 0.0476 0.0244  ratios 0.524 0.512  mean-ratio 0.489 
+31 c1=5 d1=1 c2=2 d2=0  E 0.0417 0.0211 0.0111  ratios 0.506 0.528  mean-ratio 0.557 
+32 c1=6 d1=5 c2=5 d2=0  E 0.0860 0.0415 0.0204  ratios 0.482 0.491  mean-ratio 0.534 
+33 c1=6 d1=2 c2=3 d2=3  E 0.0857 0.0479 0.0321  ratios 0.559 0.670  mean-ratio 0.529 
+34 c1=5 d1=0 c2=3 d2=3  E 0.0636 0.0492 0.0256  ratios 0.773 0.521  mean-ratio 0.501 
+35 c1=5 d1=4 c2=2 d2=0  E 0.0427 0.0211 0.0111  ratios 0.494 0.527  mean-ratio 0.539 
+36 c1=4 d1=0 c2=6 d2=3  E 0.0773 0.0381 0.0190  ratios 0.493 0.499  mean-ratio 0.558 
+37 c1=3 d1=0 c2=2 d2=1  E 0.0231 0.0117 0.0061  ratios 0.504 0.521  mean-ratio 0.556 
+38 c1=2 d1=0 c2=4 d2=1  E 0.0336 0.0171 0.0091  ratios 0.509 0.530  mean-ratio 0.559 
+39 c1=6 d1=3 c2=4 d2=6  E 0.1250 0.0714 0.0385  ratios 0.571 0.538  mean-ratio 0.503 
+settings 40, decreasing 40, median E240/E120 0.5208 (min 0.428 max 0.670), ratio>0.9: []
+Verdict under the frozen rule: SUPPORTED

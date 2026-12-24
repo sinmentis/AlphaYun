@@ -1,20 +1,27 @@
 from src.game.action import *
 from src.game.player import Player
 from src.model.agent import Agent
-from src.model.env import YunEnv, Rule
-import numpy as np
+from src.model.checkpoint import load_model
+from src.model.env import YunEnv
+
 
 class Game:
-    def __init__(self, player_list: list[Player], bot_model_file="bot.npy"):
+    """
+    Two players at one table. What is allowed and what a round leads to is decided by the
+    Rule that comes with the bot's model file, so the bot always plays the game it was made for.
+    """
+    def __init__(self, player_list: list[Player], bot_model_file="bot.npy", rng=None):
+        if len(player_list) != 2:
+            raise ValueError("The rule is defined for two players")
         self.player_list = player_list
-        self.bot_mdp = Rule()
-        self.bot = Agent(np.load(bot_model_file), mode="prob")
+        self.rule, model = load_model(bot_model_file)
+        self.bot = Agent(model["nash"], mode="prob", rng=rng)
         self.init_game()
 
     def init_game(self):
         self.num_round = 0
         self.game_stopped = False
-        [player.init_player(index) for index, player in enumerate(self.player_list)]
+        [player.init_player(index, self.rule.init_energy) for index, player in enumerate(self.player_list)]
 
     def print_player_name(self):
         print("ID\tName")
@@ -24,60 +31,83 @@ class Game:
         for player in self.player_list:
             if player.id == id:
                 return player
-        raise Exception("{id} player can't be found")
+        raise Exception(f"{id} player can't be found")
+
+    def get_opponent(self, player: Player):
+        return self.player_list[1 - player.id]
+
+    def get_state(self, player: Player):
+        opponent = self.get_opponent(player)
+        return player.num_yun, opponent.num_yun, player.num_defense, opponent.num_defense
+
+    def get_available_action_level(self, player: Player, action_type: ActionType) -> list[int]:
+        s1, s2, k1, _ = self.get_state(player)
+        legal = self.rule.available_actions(s1, s2, k1)
+        if action_type == ActionType.YUN:
+            return [1]
+        return [level for level in range(1, self.rule.level + 1) if legal[self._encode_action(action_type, level)]]
+
+    def get_available_action_list(self, player: Player):
+        return [action_type for action_type in ActionType if self.get_available_action_level(player, action_type)]
+
+    def _encode_action(self, action_type: ActionType, level: int):
+        return self.rule.encode_action(action_type == ActionType.YUN,
+                                       level if action_type == ActionType.ATTACK else 0,
+                                       level if action_type == ActionType.DEFENCE else 0)
+
+    def print_state(self):
+        for player in self.player_list:
+            line = f"{player}\tenergy {player.num_yun}/{self.rule.n_max_energy}"
+            if self.rule.max_defence is not None:
+                line += f"\tdefences in a row {player.num_defense}/{self.rule.max_defence}"
+            print(line)
 
     def _request_user_action(self, player: Player, action: BaseAction | None = None):
-        if "COM" in player.name:
+        if player.is_bot:
             action = self._handle_com_player_action(player)
         elif not action:
             action = self._handle_human_player_action(player)
         player.add_action(action)
 
     def _handle_com_player_action(self, player: Player):
-        opponent = self.player_list[(player.id + 1) % len(self.player_list)]  # Cycle through opponents
-        observation = YunEnv.convert_obs(player.num_yun, opponent.num_yun, self.bot_mdp)
-        action_id = self.bot.step(observation)
-        yun, atk, defs = self.bot_mdp.decode_action(action_id)
+        s1, s2, k1, k2 = self.get_state(player)
+        observation = YunEnv.convert_obs(s1, s2, self.rule, k1, k2)
+        Amask = self.rule.available_actions(s1, s2, k1)
+        yun, atk, defs = self.rule.decode_action(self.bot.step(observation, Amask=Amask))
 
-        if atk and ActionType.ATTACK in player.get_available_action_list():
-            action_type, level = ActionType.ATTACK, atk
-        elif defs and ActionType.DEFENCE in player.get_available_action_list():
-            action_type, level = ActionType.DEFENCE, defs
-        else:
-            action_type, level = ActionType.YUN, 1
+        if atk:
+            return self._make_action(player, ActionType.ATTACK, atk)
+        if defs:
+            return self._make_action(player, ActionType.DEFENCE, defs)
+        return self._make_action(player, ActionType.YUN, 1)
 
-        target_list = [target.id for target in self.player_list if
-                       target.id != player.id] if action_type == ActionType.ATTACK else [player.id]
-        print(f"[{player.id}]{player.name}: {action_type.name}! (lvl {level})")
-        return BaseAction(action_type, player.id, target_list, level)
+    def _make_action(self, player: Player, action_type: ActionType, level: int):
+        target = self.get_opponent(player) if action_type == ActionType.ATTACK else player
+        return BaseAction(action_type, player.id, [target.id], level)
 
     def _handle_human_player_action(self, player: Player):
         print(f"[{player.id}]{player.name}! Choose your next move:")
-        for action in player.get_available_action_list():
+        for action in self.get_available_action_list(player):
             print(f"\t[{action.value}]\t{action.name}")
 
         next_action_type = self._prompt_for_action(player)
         level = self._prompt_for_level(player, next_action_type)
 
-        target_list = [player.id]  # Default to self
-        if next_action_type == ActionType.ATTACK:
-            target_list = [target.id for target in self.player_list if target.id != player.id]
-
-        return BaseAction(next_action_type, player.id, target_list, level)
+        return self._make_action(player, next_action_type, level)
 
     def _prompt_for_action(self, player: Player):
         while True:
             try:
                 next_action_value = int(input("Enter the number of your action.\n=> "))
                 next_action_type = ActionType(next_action_value)
-                if next_action_type not in player.get_available_action_list():
+                if next_action_type not in self.get_available_action_list(player):
                     raise ValueError
                 return next_action_type
-            except (ValueError, KeyError):
+            except ValueError:
                 print("Invalid action. Please try again.")
 
     def _prompt_for_level(self, player: Player, next_action_type: ActionType):
-        available_action_level_list = player.get_available_action_level(next_action_type)
+        available_action_level_list = self.get_available_action_level(player, next_action_type)
         if len(available_action_level_list) > 1:
             while True:
                 try:
@@ -92,32 +122,21 @@ class Game:
             return available_action_level_list[0]
 
     def _process_round(self):
+        p1, p2 = self.player_list
+        a1, a2 = [self._encode_action(p.next_action.action_type, p.next_action.level) for p in self.player_list]
+        state, result = self.rule.transition(self.get_state(p1), a1, a2)
+        p1.num_yun, p2.num_yun, p1.num_defense, p2.num_defense = state
+
+        winner = {0: None, 1: p2, 2: p1}[result]
         for player in self.player_list:
-            if player.dead:
-                continue
-
-            action = player.next_action
-            if action.action_type == ActionType.ATTACK:
-                player.action_attack(action.level)
-                for target_player in map(self.get_player_by_id, action.target_id_list):
-                    if target_player.next_action.level == action.level and target_player.next_action.action_type in [
-                        ActionType.ATTACK, ActionType.DEFENCE]:
-                        print(f"Player [{player.id}]'s attack been canceled out.")
-                    else:
-                        print(f"Player [{player.id}]'s attack killed player ID [{target_player.id}]")
-                        target_player.set_death(True)
-
-            elif action.action_type == ActionType.YUN:
-                player.action_yun()
-
-            elif action.action_type == ActionType.DEFENCE:
-                player.action_defense()
-
-        # Check game status by count up living player
-        living_player = [player for player in self.player_list if not player.dead]
-        if len(living_player) == 1:
+            if player.next_action.action_type == ActionType.ATTACK and player is not winner:
+                print(f"Player [{player.id}]'s attack been canceled out.")
+        if winner:
+            loser = self.get_opponent(winner)
+            print(f"Player [{winner.id}]'s attack killed player ID [{loser.id}]")
+            loser.set_death(True)
             self.game_stopped = True
-            print(f"Game over - {living_player[0]} win!")
+            print(f"Game over - {winner} win!")
 
     def run(self):
         while not self.game_stopped:
@@ -129,5 +148,9 @@ class Game:
 
         self.num_round += 1
         print(f"\nRound {self.num_round}\n")
+        self.print_state()
         [self._request_user_action(player) for player in self.player_list]
+        # Both players choose at the same time, so show nothing before both have chosen
+        for player in self.player_list:
+            print(f"[{player.id}]{player.name}: {player.next_action}")
         self._process_round()

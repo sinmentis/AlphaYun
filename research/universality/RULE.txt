@@ -1,0 +1,7 @@
+Decision rule, written before any solve of these cases.
+Lines n+m=s, s=60,120,240, shares z=i/60. Points with 0.1<=z<=0.9 whose distance to a predicted jump (|step|>0.15 between neighbouring z) exceeds 0.05.
+err = distance of solved P to [R_minus,R_plus]. E(s)=max err, m(s)=mean err.
+supported: E(240)<0.01, or E falls at both doublings with E(240)/E(120)<0.8 and E(240)<0.08.
+failed: E(240)>0.02 and E(240)/E(120)>0.9.   otherwise: open.
+Bracket: value iteration from 0 and from 1; its width on the lines is reported. Cap M=260.
+Stated in advance: leak_both_.05 is expected NOT to be resolved at s=240. 'growing' and 'nonmono' cases are outside the statement.

@@ -1,0 +1,2 @@
+M=60 done; states so far 1600; worst |LP value - solver| 3.6e-08
+M=240 done; states so far 3200; worst |LP value - solver| 3.6e-08

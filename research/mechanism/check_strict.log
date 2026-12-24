@@ -1,0 +1,6 @@
+(2, 4, 5, 2) 60 11 states: top attack of P1 in [0.9000,0.9333], his counter at most 4.9e-08, charge at most 8.7e-09, |P2 top-(1-P)| at most 7.0e-09 P width 5e-07
+(2, 4, 5, 2) 120 21 states: top attack of P1 in [0.9474,0.9655], his counter at most 9.1e-08, charge at most 8.1e-09, |P2 top-(1-P)| at most 1.4e-08 P width 5e-07
+(2, 4, 5, 2) 240 41 states: top attack of P1 in [0.9730,0.9825], his counter at most 2.6e-07, charge at most 6.4e-09, |P2 top-(1-P)| at most 2.8e-08 P width 5e-07
+(3, 5, 4, 1) 60 16 states: top attack of P1 in [0.8938,0.9401], his counter at most 3.9e-08, charge at most 8.2e-09, |P2 top-(1-P)| at most 7.9e-09 P width 8e-03
+(3, 5, 4, 1) 120 31 states: top attack of P1 in [0.9460,0.9655], his counter at most 1.0e-07, charge at most 6.8e-09, |P2 top-(1-P)| at most 1.4e-08 P width 4e-03
+(3, 5, 4, 1) 240 60 states: top attack of P1 in [0.9727,0.9824], his counter at most 2.3e-07, charge at most 5.7e-09, |P2 top-(1-P)| at most 2.8e-08 P width 7e-03

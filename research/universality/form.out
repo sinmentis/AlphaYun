@@ -1,0 +1,7 @@
+closed form (ordered attacks, any costs, any hit chances, 2-4 levels) vs LP predictor: max diff 2.63933104371894e-07 over 102
+60 width 0.0 max err of midpoint 0.1285
+120 width 0.0 max err of midpoint 0.0785
+240 width 0.0 max err of midpoint 0.044
+480 width 0.0 max err of midpoint 0.0236
+affordability rule False [0.    0.099 0.5   0.901]
+affordability rule True [0.    0.099 0.5   0.901]
